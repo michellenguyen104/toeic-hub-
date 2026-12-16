@@ -1,7 +1,7 @@
 // Từ điển (chạm vào từ) và giỏ từ vựng. Nạp sau app.js và khởi động trang ở dòng cuối.
 // Nguồn phiên âm: ipa-dict (MIT) và Britfone © Jose Llarena (MIT). Nghĩa và ví dụ soạn riêng cho website.
 let DICT=null,dictP=null,basket=new Map();
-const loadDict=()=>dictP||=fetch('dict.json?v=3').then(r=>{if(!r.ok)throw Error();return r.json()}).then(d=>DICT=d).catch(()=>{dictP=null;throw Error('Không tải được từ điển. Bạn kiểm tra mạng rồi thử lại.')});
+const loadDict=()=>dictP||=fetch('dict.json?v=4').then(r=>{if(!r.ok)throw Error();return r.json()}).then(d=>DICT=d).catch(()=>{dictP=null;throw Error('Không tải được từ điển. Bạn kiểm tra mạng rồi thử lại.')});
 const POS={n:'danh từ',v:'động từ',a:'tính từ',r:'trạng từ',p:'giới từ',pr:'đại từ',c:'liên từ',d:'từ hạn định'};
 const posName=p=>p.split(',').map(x=>POS[x]||'').filter(Boolean).join(', ');
 const baseOf=w=>{w=w.toLowerCase().replace(/’/g,"'").replace(/^[-']+|[-']+$/g,'');const has=x=>Object.hasOwn(DICT.w,x),f=x=>has(x)?x:Object.hasOwn(DICT.f,x)?DICT.f[x]:'';return f(w)||f(w.replace(/'s$|s'$/,''))};
@@ -25,20 +25,26 @@ const norm=s=>s.toLowerCase().replace(/[^a-z' -]/g,' ').split(/\s+/).map(w=>base
 // Không để lộ câu đang làm mà chưa trả lời
 const hiddenNow=()=>{const S=new Set;if(quiz&&!quiz.done&&location.hash.startsWith('#quiz'))quiz.qs.forEach((q,i)=>{if(quiz.ans[i]==null)S.add(q[0].replace(/_{2,}/,q[1][q[2]]))});return S};
 let dcFrom=null;
+const AB={n:'n',v:'v',a:'adj',r:'adv',p:'prep',pr:'pron',c:'conj',d:'det'};
+// Tô đậm từ đang tra trong câu ví dụ
+const hl=(t,b)=>t.split(/([A-Za-z][A-Za-z'’-]*)/).map(x=>/^[A-Za-z]/.test(x)&&baseOf(x)==b?`<b>${esc(x)}</b>`:esc(x)).join('');
 function closeWord(back){const c=$('#dc');if(!c)return;c.remove();document.querySelectorAll('.w.on').forEach(e=>e.classList.remove('on'));if(back&&dcFrom?.isConnected)dcFrom.focus?.({preventScroll:true})}
-function openWord(shown,el){const b=baseOf(shown);if(!b)return;closeWord();dcFrom=el;const [pos,vi,us,uk,col,ex]=DICT.w[b],hide=hiddenNow(),E=ex.filter(e=>!hide.has(e[0]))[0];
+function openWord(shown,el){const b=baseOf(shown);if(!b)return;closeWord();dcFrom=el;const [pos,vi,us,uk,col,ex]=DICT.w[b],hide=hiddenNow(),E=ex.filter(e=>!hide.has(e[0])).slice(0,2),fam=(DICT.g.find(g=>g.includes(b))||[]).filter(x=>x!=b),tip=Object.hasOwn(DICT.t,b)?DICT.t[b]:'';
  const ctx=el?.closest('.sen,.rv,li,p')?.textContent||'',cn=' '+norm(ctx)+' ',C=col.map(([a,v])=>[a,v,ctx&&a.includes(' ')&&cn.includes(' '+norm(a)+' ')]).sort((x,y)=>y[2]-x[2]);
  const say=window.speechSynthesis?(l,n)=>`<button class="ib say" data-l="${l}" aria-label="Nghe giọng ${n}" title="Nghe giọng ${n}">${ic('sound')}</button>`:()=>'';
  const c=document.createElement('div');c.id='dc';c.setAttribute('role','dialog');c.setAttribute('aria-label','Nghĩa của từ '+b);c.tabIndex=-1;
  c.innerHTML=`<div class="dh"><div><h2 lang="en">${esc(b)}</h2><span class="mut sm">${posName(pos)}</span></div><button class="ib" id="dx" aria-label="Đóng">${ic('close')}</button></div>
- <div class="ipa"><div><span>US</span><b>/${esc(us)}/</b>${say('en-US','Mỹ')}</div><div><span>UK</span><b>/${esc(uk)}/</b>${say('en-GB','Anh')}</div></div>
- <p class="vi">${esc(vi)}</p>${C.length?`<h3>Cụm từ hay gặp</h3><ul class="col2">${C.map(([a,v,on])=>`<li class="${on?'now':''}"><b lang="en">${esc(a)}</b><span>${esc(v)}${on?' (có trong câu này)':''}</span></li>`).join('')}</ul>`:''}
- <h3>Ví dụ</h3>${E?`<p class="exm"><span lang="en">${esc(E[0])}</span><span class="mut">${esc(E[1])}</span></p>`:ex.length?'<p class="mut sm">Câu ví dụ sẽ hiện sau khi bạn trả lời câu này.</p>':'<p class="mut sm">Từ này chưa có câu ví dụ.</p>'}
+ <div class="ipa"><span>US <b>/${esc(us)}/</b>${say('en-US','Mỹ')}</span><span>UK <b>/${esc(uk)}/</b>${say('en-GB','Anh')}</span></div>
+ <p class="vi">${esc(vi)}</p>
+ ${fam.length?`<h3>Word family</h3><ul class="fam">${fam.map(x=>`<li><button data-w="${esc(x)}" aria-label="Xem từ ${esc(x)}"><b lang="en">${esc(x)}</b><i>${DICT.w[x][0].split(',').map(p=>AB[p]||'').filter(Boolean).join(', ')}</i><span>${esc(DICT.w[x][1])}</span></button></li>`).join('')}</ul>`:''}
+ ${C.length?`<h3>Collocation và phrasal verb hay gặp</h3><ul class="col2">${C.map(([a,v,on])=>`<li class="${on?'now':''}"><b lang="en">${esc(a)}</b><span>${esc(v)}${on?' (có trong câu này)':''}</span></li>`).join('')}</ul>`:''}
+ ${tip?`<div class="tipx"><h3>Mẹo TOEIC</h3><p>${esc(tip).replace(/\*([^*]+)\*/g,'<b lang="en">$1</b>')}</p></div>`:''}
+ ${E.length?`<h3>Câu ví dụ</h3><ul class="exs">${E.map(e=>`<li><span lang="en">${hl(e[0],b)}</span><span class="mut">${esc(e[1])}</span></li>`).join('')}</ul>`:ex.length?'<p class="mut sm">Câu ví dụ sẽ hiện sau khi bạn trả lời câu này.</p>':''}
  <div class="df"><span id="dmsg" class="sm" role="status"></span><span id="dbtn"></span></div>`;
  document.body.append(c);el?.classList?.contains('w')&&el.classList.add('on');
  const btn=()=>{$('#dbtn').innerHTML=!user?'<a class="btn pri" href="#login">Đăng nhập để lưu từ</a>':basket.has(b)?`<button id="dadd">${ic('check')}Đã có trong giỏ</button>`:`<button id="dadd" class="pri">${ic('bag')}Thêm vào giỏ</button>`;if($('#dadd'))$('#dadd').onclick=async()=>{const had=basket.has(b);$('#dadd').disabled=true;try{had?await dropWord(b):await keepWord(b);$('#dmsg').textContent=had?'Đã bỏ khỏi giỏ.':'Đã thêm.'}catch(x){$('#dmsg').textContent=x.message}btn();$('#dadd').focus({preventScroll:true});if(location.hash=='#words')V.words()}};btn();
  if(!user)$('#dbtn a').onclick=()=>{after=location.hash.slice(1);closeWord()};
- c.querySelectorAll('.say').forEach(s=>s.onclick=()=>speak(b,s.dataset.l));$('#dx').onclick=()=>closeWord(1);
+ c.querySelectorAll('.say').forEach(s=>s.onclick=()=>speak(b,s.dataset.l));$('#dx').onclick=()=>closeWord(1);c.querySelectorAll('.fam button').forEach(x=>x.onclick=()=>openWord(x.dataset.w,dcFrom));
  // Thẻ nghĩa hiện ngay dưới từ vừa chạm (hoặc ngay trên nếu phía dưới không đủ chỗ) và cuộn theo trang
  const r=el?el.getClientRects()[0]||el.getBoundingClientRect():{left:innerWidth/2-180,top:innerHeight/4,bottom:innerHeight/4},G=8,nav=innerWidth<=960?$('.side nav')?.getBoundingClientRect():null,end=nav&&nav.top>innerHeight/2?nav.top:innerHeight,dn=end-r.bottom-G*2,up=r.top-G*2,h=c.offsetHeight,under=h<=dn||dn>=up,H=Math.max(200,Math.min(h,under?dn:up));
  c.style.maxHeight=H+'px';c.style.left=scrollX+Math.max(12,Math.min(r.left-12,document.documentElement.clientWidth-c.offsetWidth-12))+'px';c.style.top=scrollY+(under?r.bottom+G:Math.max(G,r.top-G-H))+'px';
