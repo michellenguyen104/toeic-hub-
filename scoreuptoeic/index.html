@@ -86,9 +86,10 @@ label{display:block;font-weight:600;font-size:15px;margin-bottom:16px}label inpu
 .duo{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;margin-top:44px}.duo .card{margin:0;padding:26px}
 .how{list-style:none;margin:16px 0 0;padding:0;display:grid;gap:18px}.how li{display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px}.how b{display:block;font-weight:600}.how span span{color:var(--mut);font-size:15px;display:block}
 .four{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px}.four .card{margin:0}.four h3{display:flex;gap:12px;align-items:center;margin-bottom:8px;min-height:44px}.four a:not(.btn){display:flex;align-items:center;min-height:44px;line-height:1.35;border-top:1px solid var(--line);color:var(--ink);text-decoration:none;font-size:15px}.four a:hover{color:var(--link);text-decoration:underline}
-@media(max-width:1180px){.four{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.band .four{grid-template-columns:repeat(3,minmax(0,1fr))}
+@media(max-width:1180px){.four{grid-template-columns:repeat(2,minmax(0,1fr))}.band .four{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:860px){.hero,.duo{grid-template-columns:minmax(0,1fr);gap:18px}.hero .say{padding:14px 0 6px}.duo{margin-top:18px}.band{margin-top:36px}.hero h1{font-size:clamp(50px,17vw,104px)}}
-@media(max-width:560px){.four{grid-template-columns:minmax(0,1fr);gap:12px}.duo .card{padding:18px}}
+@media(max-width:560px){.four,.band .four{grid-template-columns:minmax(0,1fr);gap:12px}.duo .card{padding:18px}}
 /* Chủ điểm */
 .groups{columns:2;column-gap:18px}.groups .card{break-inside:avoid;margin:0 0 18px;scroll-margin-top:20px}@media(max-width:1080px){.groups{columns:1}}
 .tp{display:grid;grid-template-columns:auto minmax(0,1fr) 92px;gap:14px;align-items:center;padding:11px 8px;margin-inline:-8px;border-radius:12px;text-decoration:none;color:var(--ink);transition:background-color .18s}.tp:hover{background:var(--hover)}.tp b{display:block;font-weight:600;line-height:1.35}.tp small{display:block;color:var(--mut);font-size:13.5px;line-height:1.45}.tp em{font-style:normal;font-size:13px;color:var(--mut);display:block;text-align:right;margin-bottom:4px}
@@ -121,6 +122,6 @@ article td br+i{color:var(--mut)}article td,article th{vertical-align:top}articl
 .tag{font-weight:700;white-space:nowrap;color:var(--ok)}.tag.n{color:var(--no)}
 @media(max-width:600px){table{font-size:15px}.hide{display:none}}
 </style>
-<script src="config.js?v=11"></script><script src="toolkit.js?v=11"></script><script src="theory.js?v=11"></script><script src="store.js?v=11"></script><script src="app.js?v=11"></script><script src="vocab.js?v=11"></script>
+<script src="config.js?v=12"></script><script src="toolkit.js?v=12"></script><script src="theory.js?v=12"></script><script src="store.js?v=12"></script><script src="app.js?v=12"></script><script src="vocab.js?v=12"></script>
 </body>
 </html>
