@@ -3,6 +3,6 @@
 window.CONFIG = {
   supabaseUrl: "https://repzbtbtyvtskmdzgwhv.supabase.co",
   supabaseKey: "sb_publishable_LhQZlX-mkAbHwEchHrV0Lg_UMHFwp7K",          // khóa "publishable" hoặc "anon". KHÔNG dán khóa secret / service_role
-  siteName: "ScoreUp",
+  siteName: "ScoreUp TOEIC",
   tagline: "Learn smart. Score higher."
 };
