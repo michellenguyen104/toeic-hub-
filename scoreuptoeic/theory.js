@@ -87,4 +87,4 @@ html:'<p>Học theo từng tình huống. Cột ghi chú cho biết cụm có t�
 {id:'collocations',name:'Collocations',short:'Cụm từ đi với nhau theo 12 chủ đề',
 html:'<p>Học cả cụm, đọc to ví dụ, rồi tự đặt một câu tương tự để nhớ lâu hơn.</p>',tip:'Thấy 4 đáp án cùng từ loại và nghĩa gần nhau, hãy nghĩ đến collocation.'}
 ];
-window.LEVELS=[{n:1,name:'Nền tảng',goal:'Mục tiêu khoảng 300–450'},{n:2,name:'Trung cấp',goal:'Mục tiêu khoảng 450–650'},{n:3,name:'Nâng cao',goal:'Mục tiêu từ 650'}];
+window.LEVELS=[{n:1,name:'Nền tảng',goal:'Mục tiêu 450+'},{n:2,name:'Trung cấp',goal:'Mục tiêu 650+'},{n:3,name:'Nâng cao',goal:'Mục tiêu 750+'}];
