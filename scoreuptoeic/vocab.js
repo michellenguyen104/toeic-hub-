@@ -13,7 +13,7 @@ function markWords(root){if(!DICT)return;const z=root.matches?.(ZONE)||root.clos
  for(const el of z){const t=[],W=document.createTreeWalker(el,NodeFilter.SHOW_TEXT,{acceptNode:n=>n.parentElement.closest('.w,a,button,summary,svg,.o,.tag')||!/[A-Za-z]{2}|\b[aAI]\b/.test(n.data)?NodeFilter.FILTER_REJECT:NodeFilter.FILTER_ACCEPT});
   while(W.nextNode())t.push(W.currentNode);
   for(const n of t){const vi=VIET.test(n.data),f=document.createDocumentFragment();let at=0,hit=0;
-   for(const m of n.data.matchAll(/(?<![\p{L}\p{M}\d])[A-Za-z](?:[A-Za-z'’-]*[A-Za-z])?(?![\p{L}\p{M}\d])/gu)){const x=m[0].toLowerCase();const quoted=(n.data.slice(0,m.index).match(/["“”]/g)||[]).length%2;if(x=='s'||vi&&!quoted&&(BOTH.has(x)||x.length<3)||!baseOf(x))continue;
+   for(const m of n.data.matchAll(/(?<![\p{L}\p{M}\d])[A-Za-z](?:[A-Za-z'’-]*[A-Za-z])?(?![\p{L}\p{M}\d])/gu)){const x=m[0].toLowerCase();const quoted=(n.data.slice(0,m.index).match(/["“”]/g)||[]).length%2;if(x=='s'||/^\.m\b/.test(n.data.slice(m.index+1))&&x.length==1||/[ap]\.$/.test(n.data.slice(0,m.index))&&x=='m'||vi&&!quoted&&(BOTH.has(x)||x.length<3)||!baseOf(x))continue;
     f.append(n.data.slice(at,m.index));const s=document.createElement('span');s.className='w';s.textContent=m[0];f.append(s);at=m.index+m[0].length;hit=1}
    if(hit){f.append(n.data.slice(at));n.replaceWith(f)}}}}
 let marking=0;
@@ -38,7 +38,9 @@ function openWord(shown,el){const b=baseOf(shown);if(!b)return;closeWord();dcFro
  const btn=()=>{$('#dbtn').innerHTML=!user?'<a class="btn pri" href="#login">Đăng nhập để lưu từ</a>':basket.has(b)?`<button id="dadd">${ic('check')}Đã có trong giỏ</button>`:`<button id="dadd" class="pri">${ic('bag')}Thêm vào giỏ</button>`;if($('#dadd'))$('#dadd').onclick=async()=>{const had=basket.has(b);$('#dadd').disabled=true;try{had?await dropWord(b):await keepWord(b);$('#dmsg').textContent=had?'Đã bỏ khỏi giỏ.':'Đã thêm.'}catch(x){$('#dmsg').textContent=x.message}btn();$('#dadd').focus({preventScroll:true});if(location.hash=='#words')V.words()}};btn();
  if(!user)$('#dbtn a').onclick=()=>{after=location.hash.slice(1);closeWord()};
  c.querySelectorAll('.say').forEach(s=>s.onclick=()=>speak(b,s.dataset.l));$('#dx').onclick=()=>closeWord(1);
- if(innerWidth>960&&el){const r=el.getBoundingClientRect(),w=c.offsetWidth,h=c.offsetHeight;const z=el.closest('.quiz .card');c.style.left=(z?innerWidth-w-24:Math.max(12,Math.min(r.left-20,innerWidth-w-20)))+'px';const below=r.bottom+10;c.style.top=(below+h<innerHeight-12?below:r.top-h-10>12?r.top-h-10:Math.max(12,innerHeight-h-12))+'px'}
+ // Thẻ nghĩa hiện ngay dưới từ vừa chạm (hoặc ngay trên nếu phía dưới không đủ chỗ) và cuộn theo trang
+ const r=el?el.getClientRects()[0]||el.getBoundingClientRect():{left:innerWidth/2-180,top:innerHeight/4,bottom:innerHeight/4},G=8,nav=innerWidth<=960?$('.side nav')?.getBoundingClientRect():null,end=nav&&nav.top>innerHeight/2?nav.top:innerHeight,dn=end-r.bottom-G*2,up=r.top-G*2,h=c.offsetHeight,under=h<=dn||dn>=up,H=Math.max(200,Math.min(h,under?dn:up));
+ c.style.maxHeight=H+'px';c.style.left=scrollX+Math.max(12,Math.min(r.left-12,document.documentElement.clientWidth-c.offsetWidth-12))+'px';c.style.top=scrollY+(under?r.bottom+G:Math.max(G,r.top-G-H))+'px';
  c.focus({preventScroll:true})}
 const keepWord=async w=>{await Store.addWord(w);basket.set(w,{word:w,learned:false,created_at:new Date().toISOString()});bagCount()};
 const dropWord=async w=>{await Store.delWord(w);basket.delete(w);bagCount()};
