@@ -19,6 +19,7 @@ function markWords(root){if(!DICT)return;const z=root.matches?.(ZONE)||root.clos
 let marking=0;
 const watchWords=()=>new MutationObserver(()=>{if(marking||!app.querySelector(ZONE))return;marking=1;loadDict().then(()=>markWords(app)).catch(()=>{}).finally(()=>setTimeout(()=>marking=0))}).observe(app,{childList:true,subtree:true});
 
+const findWords=(t,n)=>{const s=t.trim().toLowerCase(),b=baseOf(s);return [...new Set([...(b?[b]:[]),...Object.keys(DICT.w).filter(w=>w.startsWith(s)).sort()])].slice(0,n)};
 const speak=(w,l)=>{const u=new SpeechSynthesisUtterance(w);u.lang=l;u.rate=.9;const v=speechSynthesis.getVoices().find(v=>v.lang.replace('_','-')==l);if(v)u.voice=v;speechSynthesis.cancel();speechSynthesis.speak(u)};
 const norm=s=>s.toLowerCase().replace(/[^a-z' -]/g,' ').split(/\s+/).map(w=>baseOf(w)||w).join(' ');
 // Không để lộ câu đang làm mà chưa trả lời
@@ -55,7 +56,7 @@ V.words=async()=>{const my=run;if(!user){after='words';location.hash='login';ret
  <section class="card"><div class="find" style="margin:0"><label for="wq" class="vh">Tra từ</label>${ic('find')}<input id="wq" type="search" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Tra từ tiếng Anh, ví dụ: deadline"></div><div id="wr" aria-live="polite"></div></section>
  <section class="card"><div class="wt"><div class="row" role="group" aria-label="Lọc từ"><button data-t="new" aria-pressed="${wTab=='new'}">Đang học (${A.length})</button><button data-t="old" aria-pressed="${wTab=='old'}">Đã thuộc (${B.length})</button></div>${all.length?`<div class="row"><button id="wh" aria-pressed="${wHide}">${wHide?'Hiện nghĩa':'Che nghĩa để tự kiểm tra'}</button><button id="wc">Sao chép cho Quizlet</button></div>`:''}</div><p id="wm" class="mut sm" role="status"></p>
  ${(wTab=='new'?A:B).length?`<ul class="wl">${(wTab=='new'?A:B).map(x=>{const d=DICT.w[x.word];return `<li data-w="${esc(x.word)}"><button class="wn" lang="en"><b>${esc(x.word)}</b><span>/${esc(d[2])}/</span></button><div class="wv">${wHide?`<button class="wp">Xem nghĩa</button>`:''}<span ${wHide?'hidden':''}>${esc(d[1])}</span></div><div class="row"><button class="wk">${x.learned?'Học lại':'Đã thuộc'}</button><button class="ib wd" aria-label="Bỏ ${esc(x.word)} khỏi giỏ" title="Bỏ khỏi giỏ">${ic('bin')}</button></div></li>`}).join('')}</ul>`:`<p style="margin:8px 0 0">${all.length?(wTab=='new'?'Bạn đã thuộc hết các từ trong giỏ.':'Chưa có từ nào được đánh dấu đã thuộc.'):'Giỏ đang trống. Khi làm bài hoặc đọc lý thuyết, chạm vào từ chưa biết rồi bấm “Thêm vào giỏ”.'}</p>`}</section>`;
- const q=$('#wq'),find=()=>{const s=q.value.trim().toLowerCase();if(!s){$('#wr').innerHTML='';return}const b=baseOf(s),L=[...new Set([...(b?[b]:[]),...Object.keys(DICT.w).filter(w=>w.startsWith(s)).sort()])].slice(0,6);
+ const q=$('#wq'),find=()=>{const s=q.value.trim().toLowerCase();if(!s){$('#wr').innerHTML='';return}const L=findWords(s,6);
   $('#wr').innerHTML=L.length?`<ul class="wl">${L.map(w=>`<li class="s" data-w="${esc(w)}"><button class="wn" lang="en"><b>${esc(w)}</b><span>/${esc(DICT.w[w][2])}/</span></button><div class="wv">${esc(DICT.w[w][1])}</div></li>`).join('')}</ul>`:'<p class="mut" style="margin:14px 0 0">Từ điển chưa có từ này. Từ điển gồm các từ trong bài tập và lý thuyết của website.</p>'};
  q.value=keepQ;q.oninput=find;if(keepQ)find();
  app.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{wTab=b.dataset.t;V.words()});
@@ -68,6 +69,7 @@ app.addEventListener('click',e=>{const w=e.target.closest('.w');if(w){e.stopProp
 document.addEventListener('pointerdown',e=>{if($('#dc')&&!e.target.closest('#dc,.w,.wn')){closeWord();/* chạm để đóng thẻ thì không chọn luôn đáp án */if(e.target.closest('button.opt')){const stop=x=>{x.stopPropagation();x.preventDefault()};document.addEventListener('click',stop,{capture:true,once:true});setTimeout(()=>document.removeEventListener('click',stop,{capture:true}),600)}}});
 addEventListener('keydown',e=>{if(e.key=='Escape')closeWord(1)});
 addEventListener('hashchange',()=>closeWord());
+document.addEventListener('pointerdown',e=>{if($('#hr')&&!e.target.closest('.bento .find,#dc'))$('#hr').innerHTML=''});
 const hint=()=>{try{if(localStorage.getItem('tra-tu'))return ''}catch{}return '<p class="hint mut sm">Chạm vào từ tiếng Anh để xem nghĩa.</p>'};
 watchWords();
 (async()=>{try{user=await Store.init();await refresh()}catch(x){console.error(x);app.innerHTML=`<div><div class="msg" role="alert">${esc(x.message)}</div></div>`;return}if(DEMO&&!location.hash)history.replaceState(null,'','#welcome');route()})();
