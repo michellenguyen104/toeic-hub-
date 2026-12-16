@@ -87,7 +87,7 @@ tip:'Thấy than thì chọn so sánh hơn. Thấy as thì giữ nguyên tính t
 {id:'nounclauses',sz:[10,17],fq:'dưới 1 câu',rd:1,name:'Mệnh đề danh từ',short:'that, whether, what, whoever',html:'',tip:''},
 {id:'participles',sz:[15,20],fq:'dưới 1 câu',rd:1,name:'Phân từ và câu rút gọn',short:'boring hay bored, Located in, If stored',html:'',tip:''},
 {id:'transitions',sz:[15,20],fq:'',rd:1,name:'Từ nối trong đoạn văn (Part 6)',short:'however, therefore, instead và câu chèn',html:'',tip:''},
-{id:'mix',per:30,sets:3,fq:'',name:'Đề tổng hợp Part 5',short:'30 câu trộn đủ dạng theo tỉ lệ đề thật',html:'',tip:''},
+{id:'mix',per:30,sets:3,fq:'',name:'Đề tổng hợp Part 5',short:'30 câu trộn đủ dạng, có bấm giờ',html:'',tip:''},
 {id:'phrasal',per:20,sets:3,fq:'',name:'Phrasal verbs',short:'Cụm động từ theo 8 tình huống công sở',
 html:'<p>Học theo từng tình huống. Cột ghi chú cho biết cụm có tách được không, rất quan trọng cho Part 5 và 6.</p>',tip:'Với cụm tách được, đại từ luôn đứng giữa: fill it out, call it off.'},
 {id:'collocations',per:20,sets:5,fq:'',name:'Collocations',short:'Cụm từ đi với nhau theo 12 chủ đề',
