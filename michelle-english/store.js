@@ -1,0 +1,47 @@
+// Nơi lưu dữ liệu: Supabase (thật) hoặc trình duyệt (xem thử)
+const LIVE=!!(CONFIG.supabaseUrl&&CONFIG.supabaseKey),DEMO=!LIVE&&!!CONFIG.preview;
+const VI=m=>{m=String(m||'');
+  if(/invalid login/i.test(m))return 'Email hoặc mật khẩu chưa đúng.';
+  if(/already registered|already exists/i.test(m))return 'Email này đã có tài khoản. Bạn hãy đăng nhập.';
+  if(/not confirmed/i.test(m))return 'Tài khoản chưa xác nhận email. Bạn kiểm tra hộp thư hoặc nhắn giáo viên.';
+  if(/password/i.test(m))return 'Mật khẩu chưa đạt yêu cầu, cần ít nhất 8 ký tự.';
+  if(/rate limit/i.test(m))return 'Thao tác quá nhiều lần. Bạn đợi ít phút rồi thử lại.';
+  if(/fetch|network/i.test(m))return 'Không kết nối được. Bạn kiểm tra mạng rồi thử lại.';
+  return 'Có lỗi xảy ra: '+m};
+const chk=r=>{if(r.error)throw Error(VI(r.error.message));return r.data};
+const loadJs=src=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=()=>no(Error('Không tải được thư viện đăng nhập. Bạn tải lại trang nhé.'));document.head.append(s)});
+
+const Live={sb:null,
+ async init(){await loadJs('supabase.js');
+  this.sb=supabase.createClient(CONFIG.supabaseUrl,CONFIG.supabaseKey);const {data}=await this.sb.auth.getSession();return data.session?this.me(data.session.user.id):null},
+ async me(id){return chk(await this.sb.from('profiles').select('*').eq('id',id).single())},
+ async login(email,password){const d=chk(await this.sb.auth.signInWithPassword({email,password}));return this.me(d.user.id)},
+ async signup(email,password,full_name,class_code){const d=chk(await this.sb.auth.signUp({email,password,options:{data:{full_name,class_code}}}));if(d.session)return this.me(d.user.id);try{return await this.login(email,password)}catch{return null}},
+ async logout(){await this.sb.auth.signOut()},
+ async save(a){chk(await this.sb.from('attempts').insert(a))},
+ // Supabase trả tối đa 1000 dòng mỗi lần nên phải đọc từng trang
+ async attempts(uid){let out=[];for(let i=0;;i+=1000){let q=this.sb.from('attempts').select('*').order('id').range(i,i+999);if(uid)q=q.eq('user_id',uid);const d=chk(await q);out=out.concat(d);if(d.length<1000)return out}},
+ async students(){let out=[];for(let i=0;;i+=1000){const d=chk(await this.sb.from('profiles').select('*').eq('role','student').order('id').range(i,i+999));out=out.concat(d);if(d.length<1000)return out}}
+};
+
+const Demo={k:'mayxanh-demo',mine:[],role:'student',
+ people:[['s1','Nguyễn Minh Anh','TOEIC01'],['s2','Trần Gia Bảo','TOEIC01'],['s3','Lê Thu Hà','TOEIC01'],['s4','Phạm Quốc Huy','TOEIC01'],['s5','Võ Ngọc Lan','TOEIC02'],['s6','Đặng Tuấn Kiệt','TOEIC02']].map(([id,full_name,class_code])=>({id,full_name,class_code,role:'student'})),
+ async init(){try{const d=JSON.parse(localStorage.getItem(this.k)||'{}');this.mine=d.mine||[];this.role=d.role||'student'}catch{}
+  let s=7;const rnd=()=>(s=(s*16807)%2147483647)/2147483647,now=Date.now();this.seed=[];
+  this.people.forEach((p,pi)=>{const n=[9,14,5,0,11,3][pi],base=[.72,.85,.6,0,.78,.5][pi];
+   for(let i=0;i<n;i++){const total=20,t=['tenses','passive','sva','wordforms','nouns'][Math.floor(rnd()*5)],level=rnd()<.75?1:2,set_no=1+Math.floor(rnd()*2),score=Math.min(20,Math.max(5,Math.round(20*(base+(rnd()-.4)*.25))));
+    const wrong=new Set;while(wrong.size<total-score)wrong.add((set_no-1)*20+Math.floor(rnd()*rnd()*20));
+    this.seed.push({user_id:p.id,topic:t,level,set_no,score,total,wrong:[...wrong],seconds:240+Math.floor(rnd()*500),created_at:new Date(now-(n-i)*864e5*1.3-rnd()*4e7).toISOString()})}});
+  return this.user()},
+ user(){return this.role=='teacher'?{id:'t',full_name:'Giáo viên',role:'teacher'}:this.people[0]},
+ put(){try{localStorage.setItem(this.k,JSON.stringify({mine:this.mine,role:this.role}))}catch{}},
+ async save(a){this.mine.push({...a,user_id:'s1',created_at:new Date().toISOString()});this.put()},
+ async attempts(uid){const all=[...this.seed,...this.mine];return uid?all.filter(a=>a.user_id==uid):all},
+ async students(){return this.people},async logout(){}
+};
+// Chưa nối Supabase: làm bài bình thường, kết quả chỉ nằm trên máy người học
+const Local={k:'michelle-local',mine:[],
+ async init(){try{this.mine=JSON.parse(localStorage.getItem(this.k)||'[]')}catch{}return {id:'me',full_name:'Bạn',role:'student'}},
+ async save(a){this.mine.push({...a,user_id:'me',created_at:new Date().toISOString()});try{localStorage.setItem(this.k,JSON.stringify(this.mine))}catch{}},
+ async attempts(){return this.mine},async students(){return []},async logout(){}};
+const Store=LIVE?Live:DEMO?Demo:Local;

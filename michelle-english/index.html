@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Michelle English</title>
+<meta name="claude:search" content="Michelle English: website học ngữ pháp cho người luyện thi TOEIC Part 5: 16 chủ điểm lý thuyết gồm cả phrasal verbs và collocations, trong đó 12 chủ điểm có bài tập 3 level, mỗi level 100 câu trắc nghiệm kèm giải thích tiếng Việt. Có trang kết quả cho học viên và trang theo dõi lớp cho giáo viên. Giao diện bầu trời xanh dương với máy bay và mây.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Michelle English: Học TOEIC dễ hiểu mỗi ngày. Học ngữ pháp TOEIC Part 5: 16 chủ điểm lý thuyết, 3.600 câu bài tập có giải thích tiếng Việt.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0a1a33);--ink:light-dark(#0d2547,#e8f1ff);--mut:light-dark(#4d6485,#a5bbdb);--blue:light-dark(#1765d8,#7ab4ff);--on:light-dark(#fff,#07182f);--sky:light-dark(#dceeff,#132c52);--line:light-dark(#c3dbf5,#2a4773);--sun:#ffc93c;--ok:light-dark(#d9f5e5,#12402f);--okt:light-dark(#0c6b42,#9fecc5);--no:light-dark(#ffe1e1,#4a1f2a);--not:light-dark(#a8232f,#ffb9c0)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Be Vietnam Pro",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.2;margin:0;text-wrap:balance}h1{font-size:clamp(32px,5.4vw,52px);font-weight:800;line-height:1.1}h2{font-size:clamp(24px,3.4vw,32px);font-weight:800}h3{font-size:19px;margin:26px 0 10px}
+a{color:var(--blue)}p{margin:0 0 12px;max-width:68ch}
+.w{max-width:1120px;margin:auto;padding-inline:max(4vw,16px)}
+button,.btn{font:inherit;font-weight:600;min-height:44px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);padding:8px 18px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+button:hover,.btn:hover{border-color:var(--blue)}.pri{background:var(--blue);color:var(--on);border-color:var(--blue)}.sun{background:var(--sun);border-color:var(--sun);color:#3a2a00}
+:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+input,select{font:inherit;min-height:44px;width:100%;border:2px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);padding:8px 12px}
+label{display:block;font-weight:600;margin-bottom:14px}label input,label select{margin-top:4px;font-weight:400}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.mut{color:var(--mut)}.sm{font-size:14px}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}th{font-size:14px;color:var(--mut);font-weight:600}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.top{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+.top .w{display:flex;align-items:center;gap:6px 18px;flex-wrap:wrap;padding-block:8px}
+.logo{font-weight:800;font-size:18px;color:var(--ink);text-decoration:none;display:flex;align-items:center;gap:8px;margin-right:auto;min-height:44px}
+.bn{display:grid;line-height:1.25}.bn small{font-size:13px;font-weight:500;color:var(--mut)}
+.top nav{display:flex;gap:4px}.top nav a{padding:10px 12px;border-radius:10px;text-decoration:none;font-weight:600;color:var(--ink);font-size:15px}.top nav a.on{background:var(--sky);color:var(--blue)}
+.demo{background:var(--sun);color:#3a2a00;font-size:14px}.demo .w{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;padding-block:6px}.demo button{min-height:36px;padding:2px 12px;background:#fff;color:#3a2a00;border-color:#fff;font-size:14px}.demo button.on{background:#3a2a00;color:#fff;border-color:#3a2a00}
+@media(max-width:560px){.top nav{order:3;width:100%}.top nav a{flex:1;text-align:center;padding:8px 4px;font-size:14px}}
+</style>
+<div class="demo" id="demo" hidden><div class="w"><span>Bản xem thử, học viên và điểm là dữ liệu mẫu. Xem với vai:</span><button id="asS">Học viên</button><button id="asT">Giáo viên</button></div></div>
+<header class="top"><div class="w"><a class="logo" href="#home"><svg width="34" height="24" viewBox="0 0 34 24" aria-hidden="true"><circle cx="23" cy="9" r="7" fill="#ffc93c"/><path d="M8 23a7 7 0 1 1 1.4-13.8A8 8 0 0 1 24 12a5.6 5.6 0 0 1 1 11z" fill="#3f93f5"/></svg><span class="bn"><span id="brand">Michelle English</span><small id="tag">Học TOEIC dễ hiểu mỗi ngày</small></span></a><nav id="nav"></nav><div id="acct"></div></div></header>
+<main id="app"><div class="w" style="padding-block:60px"><h1>Học TOEIC dễ&nbsp;hiểu mỗi ngày</h1><p class="mut">Đang mở trang…</p></div></main>
+<footer style="background:light-dark(#0d3b86,#061226);color:#dcebff;margin-top:64px"><div class="w" style="padding-block:28px"><b id="brand2">Michelle English</b><p class="sm" style="margin:6px 0 0">Trang luyện tập độc lập, không liên kết với ETS. TOEIC là nhãn hiệu đã đăng ký của ETS.</p></div></footer>
+<style>
+.hero{background:linear-gradient(#1a66d6,#63b1fb 78%);color:#fff;overflow:hidden;position:relative}
+.hero .w{display:grid;grid-template-columns:1.05fr 1fr;gap:24px;align-items:center;padding-block:40px 110px;position:relative;z-index:1}.hero p{font-size:18px;max-width:44ch;margin:16px 0 22px}
+.hero svg.art{width:100%;height:auto;display:block}.hero .sea{position:absolute;inset:auto 0 -1px;width:100%;height:90px;display:block}
+.hero .btn:not(.sun){background:transparent;color:#fff;border-color:#fff}
+@media(max-width:760px){.hero .w{grid-template-columns:1fr;padding-block:28px 84px}.hero svg.art{max-width:420px;margin:auto}}
+.sec{padding-top:44px}.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,310px),1fr));gap:16px;margin-top:20px}
+.tp{display:block;text-decoration:none;color:var(--ink);background:var(--sky);border-radius:18px;padding:20px;border:2px solid transparent}.tp:hover{border-color:var(--blue)}.tp b{display:block;font-size:18px;line-height:1.3}.tp span{display:block;color:var(--mut);font-size:15px;margin:4px 0 14px}
+.bars{display:grid;gap:6px;font-size:13px}.bars i{font-style:normal;display:grid;grid-template-columns:52px 1fr 34px;gap:8px;align-items:center}.bar{height:8px;border-radius:9px;background:var(--bg);overflow:hidden}.bar u{display:block;height:100%;background:var(--blue);border-radius:9px}
+.head{background:var(--sky)}.head .w{padding-block:26px 30px}.head p{margin:8px 0 0}
+.two{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:40px;align-items:start}.side{position:sticky;top:84px}@media(max-width:860px){.two{grid-template-columns:minmax(0,1fr);gap:8px}.side{position:static;order:-1}}
+.ex{list-style:none;padding:0;margin:0;display:grid;gap:8px}.ex li{background:var(--sky);border-radius:12px;padding:10px 14px}.ex span{display:block;color:var(--mut);font-size:15px}
+.solo{grid-template-columns:minmax(0,900px)}details{border:2px solid var(--line);border-radius:14px;margin-bottom:10px}summary{cursor:pointer;font-weight:700;padding:13px 16px;border-radius:12px}summary:hover{color:var(--blue)}details[open]>summary{background:var(--sky);border-radius:12px 12px 0 0}details>div{padding:14px 16px}h4{margin:20px 0 8px;font-size:17px}details>div>h4:first-child{margin-top:0}article td br+i{color:var(--mut)}article li{margin-bottom:4px}
+.note,.warn{border-radius:12px;padding:12px 14px;margin:14px 0;background:var(--sky)}.warn{background:var(--no)}.note>b:first-child,.warn>b:first-child{display:block}.note ul,.warn ul{margin:4px 0 0;padding-left:20px}.note p,.warn p{margin:0}
+@media(max-width:600px){.stack thead{display:none}.stack tr{display:block;padding:10px 0;border-bottom:1px solid var(--line)}.stack td{display:block;border:0;padding:2px 0;font-size:15px}.stack td:first-child{font-size:16px;font-weight:600}.stack td[data-l]::before{content:attr(data-l) ": ";color:var(--mut);font-size:13px}}
+.tip{background:var(--sun);color:#3a2a00;border-radius:14px;padding:14px 16px;margin-top:24px}
+.lv{border:2px solid var(--line);border-radius:18px;padding:16px;margin-top:14px}.lv h3{margin:0}.sets{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:12px}.sets a{display:grid;place-items:center;text-align:center;min-height:60px;border-radius:12px;background:var(--sky);color:var(--ink);text-decoration:none;font-weight:700;line-height:1.25;border:2px solid transparent}.sets a:hover{border-color:var(--blue)}.sets a small{font-weight:500;font-size:13px;color:var(--mut)}.sets a.done{background:var(--blue);color:var(--on)}.sets a.done small{color:inherit}
+.quiz{max-width:760px;margin:auto;padding:24px 16px}.prog{height:10px;background:var(--sky);border-radius:9px;overflow:hidden;margin:12px 0 26px}.prog u{display:block;height:100%;background:var(--blue);transition:width .25s}
+.sen{font-size:clamp(20px,3vw,25px);font-weight:600;line-height:1.5;margin:0 0 20px}.opts{display:grid;grid-template-columns:1fr 1fr;gap:10px}@media(max-width:520px){.opts{grid-template-columns:1fr}}
+.opt{justify-content:flex-start;text-align:left;min-height:56px;font-size:17px;font-weight:500}.opt b{color:var(--blue)}.opt.ok{background:var(--ok);border-color:var(--okt);color:var(--okt)}.opt.no{background:var(--no);border-color:var(--not);color:var(--not)}.opt.ok b,.opt.no b{color:inherit}.opt:disabled{cursor:default;opacity:1}
+.why{background:var(--sky);border-radius:14px;padding:16px;margin-top:16px}.why p{margin:6px 0 0}.ans{color:var(--okt);font-weight:700}.bad{color:var(--not);font-weight:700}
+.big{font-size:clamp(52px,10vw,84px);font-weight:800;line-height:1;color:var(--blue)}.rv{border-top:1px solid var(--line);padding:16px 0}
+.auth{max-width:440px;margin:40px auto;padding:0 16px}.msg{background:var(--no);color:var(--not);border-radius:12px;padding:10px 14px;margin-bottom:14px}.msg.good{background:var(--ok);color:var(--okt)}
+.nums{display:flex;flex-wrap:wrap;gap:12px 40px;margin-top:18px}.nums b{display:block;font-size:34px;line-height:1.1;font-weight:800;color:var(--blue)}
+.filt{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:14px 0}.filt label{margin:0;font-size:14px}.link{border:0;background:none;padding:0;min-height:32px;color:var(--blue);text-decoration:underline;text-align:left;justify-content:flex-start}
+.ph{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:4px 16px}.ph p{margin:0}.lvs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px;margin-top:16px}.lvs .lv{margin:0;background:var(--sky);border-color:transparent}.lvs .sets a:not(.done){background:var(--bg)}.lvp{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;margin-top:10px}
+.tag{display:inline-block;border-radius:8px;padding:2px 8px;font-size:14px;font-weight:600;background:var(--ok);color:var(--okt);white-space:nowrap}.tag.n{background:var(--no);color:var(--not)}
+@media(max-width:600px){table{font-size:14px}th,td{padding:9px 6px}.hide{display:none}}
+</style>
+<script src="config.js"></script><script src="toolkit.js"></script><script src="theory.js"></script><script src="store.js"></script><script src="app.js"></script>
+</body>
+</html>
