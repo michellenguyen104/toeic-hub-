@@ -6,7 +6,7 @@ const TAG=CONFIG.tagline||'Học TOEIC dễ hiểu mỗi ngày';
 const SETS=5,PER=20,QT=TOPICS.filter(t=>t.quiz!==false),ALL=QT.length*3*SETS;
 const more=id=>Array.isArray(TOOLKIT[id])?TOOLKIT[id]:[];
 let user=null,cache={},mine=[],quiz=null,run=0,after='';
-const load=async t=>cache[t]??=await fetch(`questions/${t}.json?v=4`).then(r=>{if(!r.ok)throw Error('Không tải được câu hỏi. Bạn thử tải lại trang.');return r.json()});
+const load=async t=>cache[t]??=await fetch(`questions/${t}.json?v=5`).then(r=>{if(!r.ok)throw Error('Không tải được câu hỏi. Bạn thử tải lại trang.');return r.json()});
 const key=a=>`${a.topic}-${a.level}-${a.set_no}`;
 const group=L=>{const m={};for(const a of L)(m[key(a)]??=[]).push(a);return m};
 const best=L=>Math.max(...L.map(pct)),avg=L=>Math.round(L.reduce((s,a)=>s+pct(a),0)/L.length);
