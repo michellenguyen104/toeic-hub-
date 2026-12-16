@@ -58,7 +58,7 @@ html:`<h3>Theo sau là gì?</h3>${T(['Nghĩa','+ S + V','+ danh từ / V-ing','T
 <h3>Ví dụ</h3>${EX(['<b>Although</b> it rained, the event continued.','Mặc dù trời mưa, sự kiện vẫn tiếp tục.'],['<b>Despite</b> the rain, the event continued.','Bất chấp cơn mưa, sự kiện vẫn tiếp tục.'])}
 <h3>Bẫy thường gặp</h3><ul><li>because / because of và although / despite cùng nghĩa, khác ngữ pháp.</li><li>However không nối trực tiếp hai mệnh đề chỉ bằng dấu phẩy.</li></ul>`,
 tip:'Bước 1: sau chỗ trống là mệnh đề hay danh từ? Bước 2: hai vế cùng chiều hay ngược chiều?'},
-{id:'modals',quiz:false,name:'Động từ khuyết thiếu',short:'must, have to, should, may, could',
+{id:'modals',name:'Động từ khuyết thiếu',short:'must, have to, should, may, could',
 html:TOOLKIT.modals,tip:'Ngay sau modal là động từ nguyên mẫu. Thấy -s, -ed, -ing hoặc to ở đáp án thì loại trước (trừ have to, need to, ought to).'},
 {id:'relatives',name:'Mệnh đề quan hệ',short:'who, which, whose, where và dạng rút gọn',
 html:`<h3>Chọn đại từ quan hệ</h3>${T(['Từ','Thay cho','Theo sau'],[['who','người','động từ'],['whom','người (tân ngữ)','S + V'],['which','vật','động từ hoặc S + V'],['that','người, vật','không dùng sau dấu phẩy và giới từ'],['whose','sở hữu','danh từ'],['where / when','nơi chốn / thời gian','mệnh đề đủ S + V + O'],['what','= the thing that','không có danh từ đứng trước']])}
@@ -70,7 +70,7 @@ html:`<h3>Bốn loại câu điều kiện</h3>${T(['Loại','Vế If','Vế ch�
 <h3>Đảo ngữ</h3>${EX(['<b>Should</b> you need help, please call us.','Nếu bạn cần giúp đỡ, vui lòng gọi. (loại 1)'],['<b>Were</b> I you, I would accept.','Nếu tôi là bạn, tôi sẽ nhận. (loại 2)'],['<b>Had</b> we known, we would have come.','Nếu biết, chúng tôi đã đến. (loại 3)'])}
 <h3>Bẫy thường gặp</h3><ul><li>Không dùng will/would trong vế If của các dạng trên.</li><li><b>unless</b> = if … not.</li><li><b>wish + had V3</b>: tiếc về chuyện đã qua.</li></ul>`,
 tip:'Chỉ cần xác định thì của một vế là suy ra vế còn lại.'},
-{id:'reported',quiz:false,name:'Câu tường thuật',short:'Lùi thì, đổi từ chỉ thời gian, if/whether',
+{id:'reported',name:'Câu tường thuật',short:'Lùi thì, đổi từ chỉ thời gian, if/whether',
 html:TOOLKIT.reported,tip:'Tìm động từ tường thuật (said, asked, announced). Nếu ở quá khứ, kiểm tra việc lùi thì trước.'},
 {id:'verbforms',name:'V-ing, to V và V nguyên mẫu',short:'decide to do, finish doing, let do',
 html:`<h3>Theo sau động từ nào</h3>${T(['Dạng','Dùng sau'],[['to V','decide, plan, agree, promise, offer, refuse, hope, expect'],['V-ing','finish, enjoy, avoid, postpone, suggest, consider, delay; mọi giới từ'],['tân ngữ + to V','ask, tell, allow, encourage, remind, require'],['tân ngữ + V','let, make, have'],['V nguyên mẫu','can, must, should, may, will']])}
@@ -82,9 +82,9 @@ html:`<h3>Ba dạng cơ bản</h3>${T(['Dạng','Tính từ ngắn','Tính từ 
 <h3>Dạng nâng cao</h3>${EX(['<b>The more</b> you practice, <b>the better</b> you become.','Càng luyện tập, bạn càng giỏi.'],['This model is <b>twice as fast as</b> the old one.','Mẫu này nhanh gấp đôi mẫu cũ.'],['<b>Of the two</b> plans, this is <b>the better</b>.','Trong hai kế hoạch, cái này tốt hơn.'])}
 <h3>Bẫy thường gặp</h3><ul><li>Nhấn mạnh so sánh hơn bằng <b>much, far, even, a lot</b>, không dùng very.</li><li><b>by far</b> + so sánh nhất.</li><li>Bất quy tắc: good – better – best, bad – worse – worst, little – less – least.</li></ul>`,
 tip:'Thấy than thì chọn so sánh hơn. Thấy as thì giữ nguyên tính từ.'},
-{id:'phrasal',quiz:false,name:'Phrasal verbs',short:'Cụm động từ theo 8 tình huống công sở',
+{id:'phrasal',name:'Phrasal verbs',short:'Cụm động từ theo 8 tình huống công sở',
 html:'<p>Học theo từng tình huống. Cột ghi chú cho biết cụm có tách được không, rất quan trọng cho Part 5 và 6.</p>',tip:'Với cụm tách được, đại từ luôn đứng giữa: fill it out, call it off.'},
-{id:'collocations',quiz:false,name:'Collocations',short:'Cụm từ đi với nhau theo 12 chủ đề',
+{id:'collocations',name:'Collocations',short:'Cụm từ đi với nhau theo 12 chủ đề',
 html:'<p>Học cả cụm, đọc to ví dụ, rồi tự đặt một câu tương tự để nhớ lâu hơn.</p>',tip:'Thấy 4 đáp án cùng từ loại và nghĩa gần nhau, hãy nghĩ đến collocation.'}
 ];
 window.LEVELS=[{n:1,name:'Cất cánh',goal:'Nền tảng, mục tiêu khoảng 300–450'},{n:2,name:'Lấy độ cao',goal:'Trung cấp, mục tiêu khoảng 450–650'},{n:3,name:'Trên mây',goal:'Nâng cao, mục tiêu từ 650'}];
