@@ -3,9 +3,10 @@
 <head>
 <meta charset="utf-8">
 <title>ScoreUp TOEIC</title>
-<meta name="claude:search" content="ScoreUp TOEIC: website học ngữ pháp cho người luyện thi TOEIC Part 5, gồm 16 chủ điểm có lý thuyết và bài tập 3 level, mỗi level 100 câu trắc nghiệm kèm giải thích tiếng Việt. Có trang tổng quan và kết quả cho học viên, trang theo dõi lớp cho giáo viên. Giao diện dạng bảng điều khiển, thẻ kính mờ màu xanh ngọc.">
+<link rel="icon" href="logo.svg" type="image/svg+xml">
+<meta name="claude:search" content="ScoreUp TOEIC: website học ngữ pháp cho người luyện thi TOEIC Part 5, gồm 21 chủ điểm có lý thuyết và bài tập 3 level, hơn 2.500 câu trắc nghiệm kèm giải thích tiếng Việt, đề tổng hợp có bấm giờ, từ điển và giỏ từ vựng. Có trang tổng quan và kết quả cho học viên, trang theo dõi lớp cho giáo viên. Giao diện dạng bảng điều khiển, thẻ kính mờ màu xanh ngọc.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="description" content="ScoreUp TOEIC. Learn smart. Score higher. Ngữ pháp TOEIC Part 5: 16 chủ điểm, 4.800 câu bài tập có giải thích tiếng Việt.">
+<meta name="description" content="ScoreUp TOEIC. Learn smart. Score higher. Ngữ pháp TOEIC Part 5: 21 chủ điểm, hơn 2.500 câu bài tập có giải thích tiếng Việt.">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400;1,700&display=swap">
 <style>
@@ -51,7 +52,7 @@ label{display:block;font-weight:600;font-size:15px;margin-bottom:16px}label inpu
 </style>
 <div class="demo" id="demo" hidden><span>Bản xem thử, học viên và điểm là dữ liệu mẫu. Xem trang:</span><button id="asH">Trang chủ</button><button id="asS">Học viên</button><button id="asT">Giáo viên</button></div>
 <div class="shell">
-<header class="side"><div><a class="logo" href="#welcome"><span id="brand"><b>Score</b>Up TOEIC</span><small id="tag">Learn smart. Score higher.</small></a><nav id="nav" aria-label="Trang chính"></nav><nav id="nav2" aria-label="Nhóm chủ điểm"></nav></div></header>
+<header class="side"><div><a class="logo lg" href="#welcome"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="ls" x2=".5" y2="1"><stop stop-color="#07444f"/><stop offset="1" stop-color="#1f93a0"/></linearGradient><linearGradient id="lg" x2=".7" y2="1"><stop stop-color="#fff6d2"/><stop offset="1" stop-color="#f3c45c"/></linearGradient></defs><rect width="48" height="48" rx="13" fill="url(#ls)"/><path transform="rotate(-28 31 16.5)" d="M34.42 7.664999999999999A9.5 9.5 0 1 0 34.42 25.335A7.6000000000000005 7.6000000000000005 0 1 1 34.42 7.664999999999999z" fill="url(#lg)"/><path d="M9 39 19 33.5 29 34.5 39 27" fill="none" stroke="#bff0ee" stroke-width="1.6" stroke-dasharray=".1 3.2" stroke-linecap="round"/><path d="M9.5 35.5Q10.06 38.44 13 39Q10.06 39.56 9.5 42.5Q8.94 39.56 6 39Q8.94 38.44 9.5 35.5z" fill="#fff"/><path d="M19.5 29.3Q20.172 32.828 23.7 33.5Q20.172 34.172 19.5 37.7Q18.828 34.172 15.3 33.5Q18.828 32.828 19.5 29.3z" fill="#ffe9a8"/><path d="M38.5 22.5Q39.38 27.12 44 28Q39.38 28.88 38.5 33.5Q37.62 28.88 33 28Q37.62 27.12 38.5 22.5z" fill="#fff"/></svg><span id="brand"><b>Score</b>Up TOEIC</span><small id="tag">Learn smart. Score higher.</small></a><nav id="nav" aria-label="Trang chính"></nav><nav id="nav2" aria-label="Nhóm chủ điểm"></nav></div></header>
 <div class="main"><div class="acct" id="acct"></div><main id="app"><h1>ScoreUp TOEIC</h1><p class="mut">Đang mở trang…</p></main></div>
 </div>
 <style>
@@ -119,7 +120,8 @@ article td br+i{color:var(--mut)}article td,article th{vertical-align:top}articl
 .filt{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px;margin:0 0 12px}.filt label{margin:0;font-size:14px}.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-top:18px;align-items:start}.two .card{margin:0}@media(max-width:1180px){.two{grid-template-columns:minmax(0,1fr);gap:12px;margin-top:12px}}
 .tag{font-weight:700;white-space:nowrap;color:var(--ok)}.tag.n{color:var(--no)}
 @media(max-width:600px){table{font-size:15px}.hide{display:none}}
+.logo.lg{grid-template-columns:auto minmax(0,1fr);column-gap:9px;align-items:center;padding-left:2px;font-size:19.6px;white-space:nowrap}.logo.lg>svg{grid-row:1/3;width:42px;height:42px;display:block}.logo.lg #brand{align-self:end;line-height:1.2}.logo.lg small{align-self:start;font-size:11.5px;line-height:1.35}@media(max-width:960px){.logo.lg{font-size:22px;width:max-content;max-width:calc(100vw - 130px)}.logo.lg small{font-size:12.5px}}
 </style>
-<script src="config.js?v=28"></script><script src="toolkit.js?v=28"></script><script src="theory.js?v=28"></script><script src="store.js?v=28"></script><script src="app.js?v=28"></script><script src="hoc.js?v=28"></script><script src="vocab.js?v=28"></script>
+<script src="config.js?v=29"></script><script src="toolkit.js?v=29"></script><script src="theory.js?v=29"></script><script src="store.js?v=29"></script><script src="app.js?v=29"></script><script src="hoc.js?v=29"></script><script src="vocab.js?v=29"></script>
 </body>
 </html>
