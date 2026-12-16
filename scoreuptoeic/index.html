@@ -7,14 +7,14 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="description" content="ScoreUp TOEIC. Learn smart. Score higher. Ngữ pháp TOEIC Part 5: 16 chủ điểm, 4.800 câu bài tập có giải thích tiếng Việt.">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400;1,700&display=swap">
 <style>
 /* Bảng điều khiển kính mờ: nền chuyển màu tràn màn hình, các thẻ trong suốt bên trong */
 :root{color-scheme:light dark;
 --bg:light-dark(#cde2e4,#0a2026);--g1:light-dark(#d9d1ee,#3a3566);--g2:light-dark(#e9f3e0,#1d4a44);--g3:light-dark(#e0f0f3,#0f3d47);
 --panel:light-dark(#ffffff73,#ffffff0d);--card:light-dark(#ffffff78,#ffffff12);--solid:light-dark(#f6fbfb,#16363d);--edge:light-dark(#ffffffb0,#ffffff24);--line:light-dark(#0f4a5422,#ffffff22);--shade:light-dark(#1f5c661f,#00000040);
 --ink:light-dark(#0e2a30,#e8f5f6);--mut:light-dark(#425d64,#a9c4c9);--link:light-dark(#0a6472,#7fd6e0);--teal:light-dark(#0d7684,#14808f);--hover:light-dark(#ffffff80,#ffffff1c);--track:light-dark(#0f4a5426,#ffffff2b);
---ok:light-dark(#0a6b45,#7fe0b2);--okb:light-dark(#d3f0e1,#154a3c);--no:light-dark(#b02a3c,#ffb0b6);--nob:light-dark(#fbdfe1,#552a33);--coral:light-dark(#ee7680,#f08a92);--ngh:light-dark(#6b3fa8,#cdb8ff)}
+--ok:light-dark(#0a6b45,#7fe0b2);--okb:light-dark(#d3f0e1,#154a3c);--no:light-dark(#b02a3c,#ffb0b6);--nob:light-dark(#fbdfe1,#552a33);--coral:light-dark(#ee7680,#f08a92)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Plus Jakarta Sans",system-ui,sans-serif;overflow-x:clip}
@@ -112,7 +112,7 @@ article td br+i{color:var(--mut)}article td,article th{vertical-align:top}articl
 .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.side nav a .cnt{font-style:normal;font-size:12px;font-weight:700;margin-left:auto;min-width:22px;padding:1px 6px;text-align:center;border-radius:20px;background:var(--track)}.cnt[hidden]{display:none!important}
 .wt{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px}.wt [aria-pressed=true]{background:var(--teal);color:#fff;border-color:transparent}#wm:empty{margin:0}.wl{list-style:none;margin:10px 0 0;padding:0}.wl li{display:grid;grid-template-columns:minmax(150px,1fr) minmax(0,1.5fr) auto;gap:8px 18px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}.wl li:first-child{border:0}.wl li.s{grid-template-columns:minmax(150px,1fr) minmax(0,1.9fr)}.wn,.wn:hover{display:grid;justify-items:start;justify-content:start;gap:0;background:none;border:0;padding:4px 0;text-align:left;color:var(--ink)}.wn b{font-size:18px;font-weight:600}.wn:hover b{text-decoration:underline;color:var(--link)}.wn span{font-weight:400;font-size:14px;color:var(--mut);font-family:system-ui,"Segoe UI","Noto Sans",sans-serif}
 @media(max-width:700px){.wl li{grid-template-columns:minmax(0,1fr) auto}.wl li .wn{grid-column:1}.wl li .wv{grid-column:1/-1;grid-row:2}.wl li.s{grid-template-columns:minmax(0,1fr)}.wl .row{flex-wrap:nowrap;gap:2px}.side nav a .cnt{position:absolute;margin:0;transform:translate(22px,-12px);min-width:18px;padding:0 5px;font-size:11.5px;background:#b02a3c;color:#fff}.side nav a{position:relative}}
-.why{margin-top:16px;padding-top:14px;border-top:1px solid var(--line)}.why p{margin:8px 0 0}.gt>b:first-child{color:var(--link)}.ng{color:var(--ngh)}.rv .gt,.rv .ng{margin:6px 0 0}.ans{color:var(--ok);font-weight:700}.bad{color:var(--no);font-weight:700}
+.why{margin-top:16px;padding-top:14px;border-top:1px solid var(--line)}.why p{margin:8px 0 0}.gt>b:first-child{color:var(--link)}.ng{font-style:italic}.rv .gt,.rv .ng{margin:6px 0 0}.ans{color:var(--ok);font-weight:700}.bad{color:var(--no);font-weight:700}
 .big{font-size:clamp(60px,9vw,92px);font-weight:600;line-height:1;letter-spacing:-.04em;color:var(--link);margin-bottom:20px}.rv{border-top:1px solid var(--line);padding:16px 0}.rv:last-child{padding-bottom:0}
 .auth{max-width:440px;margin:20px auto 0}.msg{background:var(--nob);color:var(--no);border-radius:12px;padding:11px 14px;margin-bottom:16px}.msg.good{background:var(--okb);color:var(--ok)}
 .filt{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px;margin:0 0 12px}.filt label{margin:0;font-size:14px}.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-top:18px;align-items:start}.two .card{margin:0}@media(max-width:1180px){.two{grid-template-columns:minmax(0,1fr);gap:12px;margin-top:12px}}
