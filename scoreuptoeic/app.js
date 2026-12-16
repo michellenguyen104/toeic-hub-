@@ -32,12 +32,19 @@ const first=n=>esc(String(n||'').trim().split(/\s+/).pop());
 
 // ScoreUp: phần đầu đậm, phần sau mảnh
 const mark=()=>{const m=CONFIG.siteName.match(/^(\S+?)(?=[A-Z\s])(.*)$/)||[0,CONFIG.siteName,''];return `<b>${esc(m[1])}</b><span>${esc(m[2])}</span>`};
+// Menu nhóm bên trái: bấm nhóm thì mở các chủ điểm ngay bên dưới và hiện nhóm đó ở giữa trang; bấm lần nữa để đóng
+let sideAt=-1,sideOpen=-1;
+function sideNav(){const at=location.hash.split('-')[1],quizzing=()=>quiz&&!quiz.done&&location.hash.startsWith('#quiz');
+  $('#nav2').innerHTML=GROUPS.map((g,i)=>`<div><button data-i="${i}" aria-expanded="${i==sideOpen}" class="${i==sideAt?'on':''}">${ic(g[2])}<span>${g[0]}</span></button>${i==sideOpen?`<div class="sub">${g[1].map(id=>`<a href="#topic-${id}" ${id==at?'class="on" aria-current="page"':''}>${tname(id)}</a>`).join('')}</div>`:''}</div>`).join('');
+  $('#nav2').querySelectorAll('button').forEach(b=>b.onclick=()=>{const i=+b.dataset.i,shut=i==sideOpen;sideOpen=shut?-1:i;const go='#topics-'+i;
+    if(shut||quizzing()||location.hash==go)sideNav();else{location.hash=go;sideNav()}
+    $(`#nav2 [data-i="${i}"]`).focus({preventScroll:true})})}
 function chrome(){
   const h=location.hash.slice(1)||'home',gr=/^topics-\d/.test(h)?+h.slice(7):/^(topic|quiz)-/.test(h)?GROUPS.findIndex(g=>g[1].includes(h.split('-')[1])):-1,a=/^(topic|quiz|level)/.test(h)?'topics':/^(class|student)/.test(h)||(h=='home'&&teacher())?'class':h;
   const land=h=='welcome'||(h=='home'&&!user);$('.shell').classList.toggle('land',land);$('#brand').innerHTML=mark();$('#tag').textContent=TAG;document.title=`${CONFIG.siteName} | ${TAG}`;
   const items=teacher()?[['class','people','Theo dõi lớp'],['topics','book','Chủ điểm'],['words','bag','Giỏ từ vựng']]:[['home','home',user?'Tổng quan':'Trang chủ'],['topics','book','Chủ điểm'],...(user?[['words','bag','Giỏ từ vựng'],['history','chart','Kết quả']]:[])];
   $('#nav').innerHTML=items.map(([k,i,t])=>`<a href="#${k}" ${a==k||(k=='home'&&land&&!user)?'class="on" aria-current="page"':''}>${ic(i)}<span>${t}</span>${k=='words'?'<em class="cnt" hidden></em>':''}</a>`).join('');bagCount();
-  $('#nav2').innerHTML=GROUPS.map((g,i)=>`<a href="#topics-${i}" ${i==gr?'class="on" aria-current="true"':''}>${ic(g[2])}${g[0]}</a>`).join('');
+  sideAt=gr;sideOpen=gr;sideNav();
   $('#acct').innerHTML=`<a class="btn ib" href="#topics-find" aria-label="Tìm chủ điểm" title="Tìm chủ điểm">${ic('find')}</a>`+(user?`<span class="who"><span class="av" aria-hidden="true">${(first(user.full_name)[0]||'M').toUpperCase()}</span><span>${esc(user.full_name)}</span></span>${LIVE?`<button class="ib" id="out" aria-label="Đăng xuất" title="Đăng xuất">${ic('out')}</button>`:''}`:LIVE?`<a class="btn pri" href="#login">Đăng nhập</a>`:'');
   if($('#out'))$('#out').onclick=async()=>{await Store.logout();user=null;mine=[];basket=new Map();quiz=null;location.hash='home';route()};
   $('#demo').hidden=LIVE;if(!LIVE&&!DEMO)$('#demo').textContent='Phần đăng nhập sắp mở. Hiện tại kết quả chỉ lưu trên máy của bạn, giáo viên chưa xem được.';if(DEMO){$('#asH').className=land?'on':'';$('#asS').className=land||teacher()?'':'on';$('#asT').className=!land&&teacher()?'on':''}
@@ -90,7 +97,7 @@ topics(at){const g=group(mine),me=user&&!teacher(),G=/^\d+$/.test(at)?GROUPS[at]
  folds();
  if(at=='find')$('#q').focus()},
 topic(id){const t=TOPICS.find(t=>t.id==id);if(!t)return V.home();const g=group(mine),D=more(id),O=GROUPS.flatMap(x=>x[1]),nx=TOPICS.find(t=>t.id==O[(O.indexOf(id)+1)%O.length]);
- app.innerHTML=`${head(t.name,'<a href="#topics">Tất cả chủ điểm</a>',t.short+(t.fq?`. Đề thật: ${t.fq} mỗi đề Part 5`:'')+(t.rd?'. Rất có ích khi làm Part 6 và 7':''))}
+ app.innerHTML=`${head(t.name,'<a href="#topics">Tất cả chủ điểm</a>',t.short+(t.fq?`${/[?.!]$/.test(t.short)?'':'.'} Đề thật: ${t.fq} mỗi đề Part 5`:'')+(t.rd?'. Rất có ích khi làm Part 6 và 7':''))}
  ${t.quiz===false?'':`<section class="lvs" aria-label="Bài tập">${LEVELS.map(L=>`<div class="card"><h2>Level ${L.n}: ${L.name}</h2><span class="mut sm">${L.goal}, ${from(t,t.sets+1)} câu</span><div class="sets">${upto(t.sets).map(s=>{const a=g[`${id}-${L.n}-${s}`],b=a&&best(a);return `<a class="${a?b<65?'lo':'f':''}" href="#quiz-${id}-${L.n}-${s}" aria-label="Level ${L.n}, bài ${s}${a?', cao nhất '+b+'%':', chưa làm'}">Bài ${s}${a?`<small>${b}%</small>`:''}</a>`}).join('')}</div></div>`).join('')}</section>`}
  <article class="card"><h2 style="margin-bottom:6px">Lý thuyết</h2>${hint()}${typeof TOOLKIT[id]=='string'?`<div>${TOOLKIT[id]}</div>`:D.map(([h,b],k)=>`<details ${!k?'open':''}><summary>${h}</summary><div>${b}</div></details>`).join('')||'<p class="mut">Chủ điểm này chưa có lý thuyết.</p>'}</article><p style="margin-top:20px">Học xong phần này? Sang <a href="#topic-${nx.id}">${nx.name}</a>.</p>`},
 login(){if(user){location.hash='home';return}let up=false;const draw=(m='',good)=>{app.innerHTML=`<div class="auth card"><h1 style="font-size:28px">${up?'Tạo tài khoản':'Đăng nhập'}</h1><p class="mut" style="margin:8px 0 20px">${up?'Dùng mã lớp giáo viên gửi cho bạn.':'Đăng nhập để làm bài và lưu kết quả.'}</p>${m?`<div class="msg ${good?'good':''}" role="alert">${esc(m)}</div>`:''}<form id="f">${up?'<label>Họ và tên<input id="nm" required maxlength="80" autocomplete="name"></label><label>Mã lớp (nếu có)<input id="cc" maxlength="20" autocomplete="off"></label>':''}<label>Email<input id="em" type="email" required autocomplete="email"></label><label>Mật khẩu<input id="pw" type="password" required minlength="8" autocomplete="${up?'new-password':'current-password'}"></label><button class="pri" style="width:100%">${up?'Tạo tài khoản':'Đăng nhập'}</button></form><p style="margin-top:16px"><button class="link" id="sw">${up?'Đã có tài khoản? Đăng nhập':'Chưa có tài khoản? Tạo mới'}</button></p>${up?'':'<p class="sm mut">Quên mật khẩu? Bạn nhắn giáo viên để được đặt lại.</p>'}</div>`;
