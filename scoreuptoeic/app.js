@@ -69,6 +69,8 @@ const folds=()=>app.querySelectorAll('.fd').forEach(d=>d.ontoggle=()=>{if($('#q'
 
 // Thời gian cho đề tổng hợp: [phút, tên, mô tả]
 const TIMES=[[10,'10 phút','Nhanh như lúc thi thật, 20 giây mỗi câu'],[15,'15 phút','Vừa sức, 30 giây mỗi câu'],[20,'20 phút','Thoải mái, 40 giây mỗi câu'],[0,'Không giới hạn','Xem giải thích sau từng câu']];
+// Thời gian cho bài Part 6 (16 câu)
+const TIMES6=[[8,'8 phút','Nhanh như lúc thi thật, 2 phút mỗi đoạn'],[10,'10 phút','Vừa sức, 2 phút rưỡi mỗi đoạn'],[12,'12 phút','Thoải mái, 3 phút mỗi đoạn'],[0,'Không giới hạn','Đồng hồ chỉ đếm thời gian bạn làm']];
 const clock=v=>`${String(Math.floor(Math.max(0,v)/60)).padStart(2,'0')}:${String(Math.max(0,v)%60).padStart(2,'0')}`;
 const timer=`<div id="tm" role="timer" aria-label="Thời gian">${ic('clock')}<b></b></div><span id="tml" class="vh" aria-live="polite"></span>`;
 
@@ -131,14 +133,14 @@ async quiz(id,l,s){const t=QT.find(t=>t.id==id);if(!t||!(l>=1&&l<=3&&s>=1&&s<=t.
  // Đề tổng hợp: chọn thời gian trước khi làm. lim = số phút (0: không giới hạn, chỉ đếm giờ)
  const k=`${id}-${l}-${s}`,test=id=='mix',six=id=='part6',timed=test||six,fresh=lim=>{quiz={k,id,l,s,lim,doan:all.doan?.[l],qs:all[l].slice(from(t,s),from(t,s+1)),i:0,ans:[],t0:Date.now()}};
  const left=()=>quiz.lim*60-Math.floor((Date.now()-quiz.t0)/1000),spent=()=>Math.floor((Date.now()-quiz.t0)/1000);
- if(quiz?.k!=k||quiz.done){if(test)return start();fresh(0)}
+ if(quiz?.k!=k||quiz.done){if(timed)return start();fresh(0)}
  begin();
  function begin(){if(!timed)return draw();if(quiz.lim&&left()<=0)return finish(1);draw();const z=quiz,tm=setInterval(()=>{if(my!=run||quiz!=z||z.done)return clearInterval(tm);if(z.lim&&left()<=0){clearInterval(tm);return finish(1)}tick()},500)}
  function tick(){const e=$('#tm');if(!e)return;const v=quiz.lim?left():spent();e.querySelector('b').textContent=clock(v);e.classList.toggle('hot',!!quiz.lim&&v<=60);const m=quiz.lim&&{300:'Còn 5 phút',60:'Còn 1 phút'}[v];if(m&&$('#tml').textContent!=m)$('#tml').textContent=m}
- function start(){const N=from(t,s+1)-from(t,s);let lim=15;try{lim=+(localStorage.getItem('gio')??15)}catch{}if(!TIMES.some(x=>x[0]==lim))lim=15;
-  app.innerHTML=`<div class="quiz">${head(`Level ${l} - Bài ${s}`,`<a href="#topic-${id}">${t.name}</a>`)}<form class="card" id="st"><fieldset class="tms"><legend>Chọn thời gian cho ${N} câu</legend>${TIMES.map(([m,a,b])=>`<label><input type="radio" name="tg" value="${m}" ${m==lim?'checked':''}><span><b>${a}</b><small>${b}</small></span></label>`).join('')}</fieldset><p class="mut" id="nt"></p><button class="pri">Bắt đầu làm bài</button></form></div>`;
-  const say=()=>$('#nt').textContent=+$('#st').tg.value?'Làm như thi thật: có thể bỏ qua, quay lại và đổi đáp án. Hết giờ bài tự nộp, sau đó mới xem đáp án và giải thích.':'Đồng hồ chỉ đếm thời gian bạn làm. Chọn đáp án xong là xem giải thích ngay.';say();
-  $('#st').onchange=say;$('#st').onsubmit=e=>{e.preventDefault();const m=+$('#st').tg.value;try{localStorage.setItem('gio',m)}catch{}fresh(m);scrollTo(0,0);begin()}}
+ function start(){const N=from(t,s+1)-from(t,s),T=six?TIMES6:TIMES,gk=six?'gio6':'gio',mid=T[1][0];let lim=mid;try{lim=+(localStorage.getItem(gk)??mid)}catch{}if(!T.some(x=>x[0]==lim))lim=mid;
+  app.innerHTML=`<div class="quiz">${head(`Level ${l} - Bài ${s}`,`<a href="#topic-${id}">${t.name}</a>`)}<form class="card" id="st"><fieldset class="tms"><legend>Chọn thời gian cho ${N} câu</legend>${T.map(([m,a,b])=>`<label><input type="radio" name="tg" value="${m}" ${m==lim?'checked':''}><span><b>${a}</b><small>${b}</small></span></label>`).join('')}</fieldset><p class="mut" id="nt"></p><button class="pri">Bắt đầu làm bài</button></form></div>`;
+  const say=()=>$('#nt').textContent=+$('#st').tg.value?'Làm như thi thật: có thể bỏ qua, quay lại và đổi đáp án. Hết giờ bài tự nộp, sau đó mới xem đáp án và giải thích.':six?'Làm thoải mái, không tự nộp. Nộp bài xong mới xem đáp án và giải thích.':'Đồng hồ chỉ đếm thời gian bạn làm. Chọn đáp án xong là xem giải thích ngay.';say();
+  $('#st').onchange=say;$('#st').onsubmit=e=>{e.preventDefault();const m=+$('#st').tg.value;try{localStorage.setItem(gk,m)}catch{}fresh(m);scrollTo(0,0);begin()}}
  // Làm có giới hạn giờ: chưa hiện đáp án, được đi tới lui giữa các câu
  function drawTest(){const q=quiz.qs[quiz.i],a=quiz.ans[quiz.i],n=quiz.qs.length,miss=n-quiz.ans.filter(x=>x!=null).length;
   app.innerHTML=`<div class="quiz">${head(`Level ${l} - Bài ${s}`,`<a href="#topic-${id}">${t.name}</a>`)}<div class="card"><div class="qt"><p>Câu ${quiz.i+1}/${n}</p>${timer}</div><p class="sen noq">${blank(q[0])}</p><div class="ch">${q[1].map((x,j)=>`<button class="opt ${j==a?'pick':''}" data-j="${j}" aria-pressed="${j==a}"><span class="o">${'ABCD'[j]}</span>${esc(x)}</button>`).join('')}</div><div class="row nv"><button id="pv" ${quiz.i?'':'disabled'}>Câu trước</button>${quiz.i+1<n?'<button class="pri" id="nx">Câu tiếp theo</button>':''}<button id="sb" class="${quiz.i+1<n?'':'pri'}">Nộp bài</button></div><p id="ms" role="status"></p><div class="pg" role="group" aria-label="Chuyển tới câu">${quiz.qs.map((_,i)=>`<button data-g="${i}" class="${quiz.ans[i]==null?'':'f'}" ${i==quiz.i?'aria-current="true"':''} aria-label="Câu ${i+1}${quiz.ans[i]==null?', chưa làm':', đã làm'}">${i+1}</button>`).join('')}</div></div></div>`;tick();
