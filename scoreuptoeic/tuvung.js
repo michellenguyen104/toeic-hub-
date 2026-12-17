@@ -16,13 +16,25 @@ const AB2={n:'n',v:'v',a:'adj',r:'adv',p:'prep',pr:'pron',c:'conj',d:'det',np:'n
 V.tv=async()=>{const my=run;if(!LISTS||!DICT){app.innerHTML=head('Từ vựng')+'<p class="mut">Đang mở danh sách từ…</p>';await Promise.all([loadLists(),loadDict()]);if(my!=run)return}
  const S=studyList();if(S)return listPage(S);
  const y0=location.hash.slice(4);if(SETS.includes(y0))tvSet=y0;tvIndex()};
+// Các kiểu trình bày danh sách của một test. Kiểu '0' đang dùng trên website; 1-4 là các gợi ý, chỉ hiện ở bản xem thử để cô Michelle chọn
+let tvLook='1';
+const LOOKS=[['1','1. Ba cột'],['2','2. Thẻ có từ mẫu'],['3','3. Lộ trình'],['4','4. Bảng học nhanh'],['0','Kiểu đang dùng']];
+const pickLook=()=>`<div class="lkp"><b>Chọn kiểu trình bày</b><div class="pl" role="radiogroup" aria-label="Chọn kiểu trình bày">${LOOKS.map(([v,n])=>`<button role="radio" data-k="${v}" aria-checked="${v==tvLook}">${n}</button>`).join('')}</div></div>`;
+const PN={5:'Điền từ vào câu',6:'Điền từ vào đoạn',7:'Đọc hiểu'},some=(L,n)=>L.slice(0,n).map(x=>esc(x[0])).join(', ');
+const each=(T,t,y,f)=>['5','6','7'].map(p=>f(p,T[p].map((L,i)=>({L,id:`${pre(y)}${t}-${p}-${i+1}`,nm:T[p].length>1?`${p}.${i+1}`:p})))).join('');
+const LOOK={
+ 0:(T,t,y,n)=>`<section class="card tvp"><h2>Test ${t}</h2><p class="mut sm">${n} từ và cụm từ</p><div class="tvc">${each(T,t,y,(p,X)=>`<div><h3>Part ${p}</h3><div class="sets">${X.map(x=>`<a href="#tv-${x.id}">${X.length>1?x.nm:'Học từ'}<small>${x.L.length} từ</small></a>`).join('')}</div></div>`)}</div></section>`,
+ 1:(T,t,y,n)=>`<section class="lk1" aria-label="Test ${t}">${each(T,t,y,(p,X)=>`<div class="card pt${p}"><h2>Part ${p}<small>${PN[p]}</small></h2><ul>${X.map(x=>`<li><a href="#tv-${x.id}"><b>${x.nm}</b><span lang="en">${some(x.L,3)}…</span><em>${x.L.length} từ</em></a></li>`).join('')}</ul></div>`)}</section>`,
+ 2:(T,t,y,n)=>`<section class="lk2" aria-label="Test ${t}">${each(T,t,y,(p,X)=>X.map(x=>`<a class="card pt${p}" href="#tv-${x.id}"><span class="pt">Part ${p}</span><b>${x.nm}</b><ul lang="en">${x.L.slice(0,4).map(w=>`<li>${esc(w[0])}</li>`).join('')}</ul><em>${x.L.length} từ</em></a>`).join(''))}</section>`,
+ 3:(T,t,y,n)=>{let k=0;return `<section class="card lk3"><h2>Test ${t}</h2><p class="mut sm">${n} từ và cụm từ. Học lần lượt từ trái sang phải, từ trên xuống.</p>${each(T,t,y,(p,X)=>`<div class="pt${p}"><h3>Part ${p}<small>${PN[p]}</small></h3><ol>${X.map(x=>`<li><a href="#tv-${x.id}"><i>${++k}</i><b>${x.nm}</b><small>${x.L.length} từ</small></a></li>`).join('')}</ol></div>`)}</section>`},
+ 4:(T,t,y,n)=>`<section class="card lk4"><h2>Test ${t}</h2><p class="mut sm">${n} từ và cụm từ</p>${each(T,t,y,(p,X)=>`<div class="pt${p}"><h3><span>Part ${p}</span>${PN[p]}</h3><ul>${X.map(x=>`<li><a class="nm" href="#tv-${x.id}"><b>${x.nm}</b><span><span lang="en">${some(x.L,5)}…</span><small>${x.L.length} từ</small></span></a><a class="btn" href="#flash-${x.id}">${ic('cards')}Flashcard</a><a class="btn" href="#test-${x.id}">${ic('check')}Kiểm tra</a></li>`).join('')}</ul></div>`)}</section>`};
 // Trang chọn đề: hàng năm, hàng 10 test, rồi ba phần của test đang chọn xếp hàng dọc
 function tvIndex(){const y=tvSet,t=tvTest[y],A=LISTS[y],cnt=L=>L.reduce((s,x)=>s+x.length,0),all=t=>cnt(Object.values(A[t]).flat()),n=Object.keys(A).reduce((s,t)=>s+all(t),0);
  app.innerHTML=`${head('Từ vựng '+y,'',`${n.toLocaleString('vi-VN')} từ và cụm từ hay gặp trong 10 test Reading, chia theo Part 5, 6, 7.`)}<div class="tvs">${pills('Chọn năm',SETS.map(x=>[x,x]),y)}</div>
  <div class="tvh" role="radiogroup" aria-label="Chọn test">${Object.keys(A).map(x=>`<button role="radio" data-t="${x}" aria-checked="${x==t}"><span>Test</span><b>${x}</b></button>`).join('')}</div>
- <section class="card tvp"><h2>Test ${t}</h2><p class="mut sm">${all(t)} từ và cụm từ</p><div class="tvc">${['5','6','7'].map(p=>`<div><h3>Part ${p}</h3><div class="sets">${A[t][p].map((L,i)=>`<a href="#tv-${pre(y)}${t}-${p}-${i+1}">${A[t][p].length>1?`${p}.${i+1}`:'Học từ'}<small>${L.length} từ</small></a>`).join('')}</div></div>`).join('')}</div></section>`;
+ ${DEMO?pickLook():''}${LOOK[DEMO?tvLook:'0'](A[t],t,y,all(t))}`;
  const pick=(sel,f)=>app.querySelectorAll(sel).forEach(b=>b.onclick=()=>{f(b);const k=scrollY;tvIndex();scrollTo(0,k);$(sel+'[aria-checked=true]').focus({preventScroll:true})});
- pick('[data-p]',b=>{tvSet=b.dataset.p;history.replaceState(null,'','#tv-'+tvSet)});pick('[data-t]',b=>tvTest[tvSet]=b.dataset.t)}
+ pick('[data-p]',b=>{tvSet=b.dataset.p;history.replaceState(null,'','#tv-'+tvSet)});pick('[data-t]',b=>tvTest[tvSet]=b.dataset.t);if(DEMO)pick('[data-k]',b=>tvLook=b.dataset.k)}
 // Một hàng trong danh sách từ: từ, từ loại, nghĩa, ví dụ và nút (nếu có)
 const wordRow=(addBtn=()=>'')=>([w,v,n,x,xv])=>{const d=DICT.w[w],E=x?[x,xv]:d[5][0];return `<li data-w="${esc(w)}"><button class="wn" lang="en"><b>${esc(w)}</b><span>${d[2]?`/${esc(d[2])}/`:''}</span></button><abbr class="ab" title="${posName(d[0])}">${abOf(d[0])}</abbr><div class="wv">${tvHide?'<button class="wp">Xem nghĩa</button>':''}<span class="m">${esc(v)}</span>${n>3?`<em class="tag">Gặp ở ${n} test</em>`:''}</div>${E?`<div class="wx"><p lang="en">${hl(E[0],w)}</p>${E[1]?`<p class="m">${esc(E[1])}</p>`:''}</div>`:'<div class="wx"></div>'}${addBtn(w)}</li>`};
 function listPage(S){tvTest[S.y]=S.t;tvSet=S.y;const A=allLists(S.y),i=A.indexOf(S.id),go=(j,t)=>A[j]?`<a class="btn" href="#tv-${A[j]}">${t}: ${listName(A[j])}</a>`:'';
