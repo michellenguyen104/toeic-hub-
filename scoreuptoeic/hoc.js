@@ -18,7 +18,7 @@ const toBag=L=>{const n=L.filter(w=>!basket.has(w)).length;return n&&user?`<div 
 const bagBtn=L=>{const b=$('#tb');if(b)b.onclick=async()=>{const N=L.filter(w=>!basket.has(w));b.disabled=true;try{for(const w of N)await keepWord(w);b.remove();$('#er').textContent=`Đã lưu ${N.length} từ vào giỏ.`}catch(x){b.disabled=false;saveErr(x)}}};
 let flashDir='en',PIC=null,picP;
 // Tranh minh họa (Fluent Emoji và Flat Color Icons, giấy phép MIT). Không tải được thì thẻ vẫn dùng bình thường.
-const loadPic=()=>picP||=fetch('tranh.json?v=1').then(r=>{if(!r.ok)throw Error();return r.json()}).then(d=>PIC=d).catch(()=>{picP=null});
+const loadPic=()=>picP||=fetch('tranh.json?v=2').then(r=>{if(!r.ok)throw Error();return r.json()}).then(d=>PIC=d).catch(()=>{picP=null});
 const picOf=w=>PIC&&Object.hasOwn(PIC.w,w)?`<span class="tr" aria-hidden="true">${PIC.w[w].map(i=>{const [n,s]=PIC.s[i];return `<img alt="" src="data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${n} ${n}">${s}</svg>`).replace(/'/g,'%27')}">`}).join('')}</span>`:'';
 V.flash=async()=>{if(!await studyReady('flash','Flashcard'))return;const my=run;await Promise.race([loadPic(),new Promise(r=>setTimeout(r,2500))]);if(my!=run)return;
  const S=studyList(),pick=s=>S?S.words:bagWords(s),mean=w=>S?.vi.get(w)||DICT.w[w][1],bk=S?S.back:back;
