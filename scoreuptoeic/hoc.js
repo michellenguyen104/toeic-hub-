@@ -24,9 +24,9 @@ const picOf=w=>PIC&&Object.hasOwn(PIC.w,w)?`<span class="tr" aria-hidden="true">
 const cardList=(S,L)=>{const rows=S?S.rows:L.map(w=>[w,DICT.w[w][1]]);return `<section class="card cl"><div class="wt"><h2>Từ trong danh sách (${rows.length})</h2><button id="wh" aria-pressed="${tvHide}">${tvHide?'Hiện nghĩa':'Che nghĩa'}</button></div><div class="tvr g" aria-hidden="true"><span>Từ vựng</span><span>Loại</span><span>Nghĩa</span><span>Ví dụ</span></div><ul class="wl tvl g ${tvHide?'hid':''}">${rows.map(wordRow()).join('')}</ul></section>`};
 V.flash=async()=>{if(!await studyReady('flash','Flashcard'))return;const my=run;await Promise.race([loadPic(),new Promise(r=>setTimeout(r,2500))]);if(my!=run)return;
  const S=studyList(),pick=s=>S?S.words:bagWords(s),mean=w=>S?.vi.get(w)||DICT.w[w][1],bk=S?S.back:back;
- let src=bagWords('new').length?'new':'all',list,i,open,res,all;
+ let more0;let src=bagWords('new').length?'new':'all',list,i,open,res,all;
  const deal=L=>{list=L;i=0;open=false;res={};draw()},start=()=>deal(mixUp(all=pick(src)));
- const flip=()=>{open=!open;const c=$('.fc'),f=c.querySelector('.f1'),k=c.querySelector('.f2');c.classList.toggle('open',open);f.inert=open;k.inert=!open;(open?k:f).focus({preventScroll:true})};
+ const flip=()=>{open=!open;const c=$('.fc'),f=c.querySelector('.f1'),k=c.querySelector('.f2');c.classList.toggle('open',open);if(open)more0();f.inert=open;k.inert=!open;(open?k.querySelector('.bks'):f).focus({preventScroll:true})};
  const move=d=>{if(i+d<0)return;i+=d;open=false;draw()};
  const say=w=>()=>speak(w,'en-US');
  function draw(){const n=list.length;
@@ -36,10 +36,11 @@ V.flash=async()=>{if(!await studyReady('flash','Flashcard'))return;const my=run;
    if($('#fa'))$('#fa').onclick=()=>deal(mixUp(no));$('#fs').onclick=()=>deal(mixUp(list));return tools()}
   const w=list[i],d=DICT.w[w],E=S?.ex.get(w)||d[5][0],ph=d=>`${d[2]?`<span>US <b>/${esc(d[2])}/</b></span>`:''}${d[3]?`<span>UK <b>/${esc(d[3])}/</b></span>`:''}`,ab=`<abbr title="${posName(d[0])}">${abOf(d[0])}</abbr>`,
    A=flashDir=='en'?`<span class="fh"><b class="fw" lang="en">${esc(w)}</b>${ab}</span><span class="fi">${ph(d)}</span>`:`<b class="fv">${esc(mean(w))}</b>`,more=secs(famOf(w),d[4].map(([a,v])=>[a,v]),tipOf(w)),
-   B=`<div class="bk1">${picOf(w)}<div class="fh"><b lang="en">${esc(w)}</b>${ab}</div><div class="ipa"><span>US ${d[2]?`<b>/${esc(d[2])}/</b>`:''}${sayBtns('en-US','Mỹ')}</span><span>UK ${d[3]?`<b>/${esc(d[3])}/</b>`:''}${sayBtns('en-GB','Anh')}</span></div><p class="vi">${esc(mean(w))}</p>${E?`<h3>Câu ví dụ</h3><p class="exs" lang="en">${hl(E[0],w)}</p>${E[1]?`<p class="exv">${esc(E[1])}</p>`:''}`:''}</div>${more.trim()?`<div class="bk2">${more}</div>`:''}`;
-  app.innerHTML=`${top}<div class="qt"><p>Thẻ ${i+1}/${n}</p><button id="fd">Mặt trước: ${flashDir=='en'?'tiếng Anh':'nghĩa tiếng Việt'}</button></div><div class="fc"><button class="face f1" aria-label="Lật thẻ: ${esc(flashDir=='en'?w:mean(w))}">${A}</button><div class="face f2 ${more.trim()?'two':''}" tabindex="-1" role="group" aria-label="Mặt sau" inert>${B}</div></div>
+   pc=picOf(w),
+   B=`${pc}<div class="bks" tabindex="0" role="group" aria-label="Nghĩa và ví dụ"><div class="bk1"><div class="fh"><b lang="en">${esc(w)}</b>${ab}</div><div class="ipa"><span>US ${d[2]?`<b>/${esc(d[2])}/</b>`:''}${sayBtns('en-US','Mỹ')}</span><span>UK ${d[3]?`<b>/${esc(d[3])}/</b>`:''}${sayBtns('en-GB','Anh')}</span></div><p class="vi">${esc(mean(w))}</p>${E?`<h3>Câu ví dụ</h3><p class="exs" lang="en">${hl(E[0],w)}</p>${E[1]?`<p class="exv">${esc(E[1])}</p>`:''}`:''}</div>${more.trim()?`<div class="bk2">${more}</div>`:''}</div>`;
+  app.innerHTML=`${top}<div class="qt"><p>Thẻ ${i+1}/${n}</p><button id="fd">Mặt trước: ${flashDir=='en'?'tiếng Anh':'nghĩa tiếng Việt'}</button></div><div class="fc"><button class="face f1" aria-label="Lật thẻ: ${esc(flashDir=='en'?w:mean(w))}">${A}</button><div class="face f2 ${pc?'pic':''}" tabindex="-1" role="group" aria-label="Mặt sau" inert>${B}</div></div>
    <div class="fb"><button class="ib" id="fp" aria-label="Thẻ trước" ${i?'':'disabled'}>${ic('prev')}</button><button id="fn" class="no">Chưa thuộc</button><button id="fy" class="pri">Đã thuộc</button>${window.speechSynthesis?`<button class="ib" id="fh" aria-label="Nghe phát âm" title="Nghe phát âm">${ic('sound')}</button>`:''}</div><p id="er" class="sm bad" role="status"></p></div>`;
-  app.querySelectorAll('.f2 .say').forEach(s=>s.onclick=()=>speak(w,s.dataset.l));app.querySelectorAll('.f2 .fam button').forEach(x=>x.onclick=()=>openWord(x.dataset.w,x));
+  const K=$('.bks'),mo=()=>K.classList.toggle('mo',K.scrollHeight-K.clientHeight-K.scrollTop>12);K.onscroll=mo;more0=mo;app.querySelectorAll('.f2 .say').forEach(s=>s.onclick=()=>speak(w,s.dataset.l));app.querySelectorAll('.f2 .fam button').forEach(x=>x.onclick=()=>openWord(x.dataset.w,x));
   $('.fc').onclick=e=>{if(!e.target.closest('.f2 button')&&!getSelection().toString())flip()};$('#fp').onclick=()=>move(-1);if($('#fh'))$('#fh').onclick=say(w);
   const put=v=>()=>{res[w]=v;move(1);mark1(w,v).catch(saveErr);$('.f1')?.focus({preventScroll:true})};$('#fn').onclick=put(false);$('#fy').onclick=put(true);tools()}
  const low=()=>{app.insertAdjacentHTML('beforeend',cardList(S,all));$('#wh').onclick=()=>{tvHide=!tvHide;$('.cl').remove();low();$('#wh').focus({preventScroll:true})};
