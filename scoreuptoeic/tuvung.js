@@ -4,7 +4,7 @@ const loadLists=()=>listP||=fetch('lists.json?v=7').then(r=>{if(!r.ok)throw Erro
 // Các bộ đề theo năm. Đường dẫn của bộ 2026 không ghi năm, các bộ khác có năm, ví dụ "2024-", ở trước số test
 const SETS=['2026','2024','2023'];
 const cutId=id=>{const m=id.match(/^(?:(20\d\d)-)?(\d+)-([567])-(\d+)$/);return m&&{y:m[1]||SETS[0],t:m[2],p:m[3],k:+m[4]}};
-const listName=(id,y)=>{const c=cutId(id);return `${y?`${c.y} - `:''}Test ${c.t} - Part ${c.p}${LISTS[c.y][c.t][c.p].length>1?` - Danh sách ${c.k}`:''}`};
+const listName=(id,y)=>{const c=cutId(id);return `${y?`${c.y} - `:''}Test ${c.t} - Part ${c.p}${LISTS[c.y][c.t][c.p].length>1?'.'+c.k:''}`};
 // Danh sách đang học, lấy từ đường dẫn #tv-, #flash- hoặc #test-
 const studyList=()=>{const id=location.hash.replace(/^#(tv|flash|test)-/,''),c=cutId(id),L=c&&LISTS?.[c.y]?.[c.t]?.[c.p]?.[c.k-1];if(!L)return null;
  return {id,...c,name:listName(id),rows:L,words:L.map(x=>x[0]),vi:new Map(L.map(x=>[x[0],x[1]])),ex:new Map(L.filter(x=>x[3]).map(x=>[x[0],[x[3]]])),back:`<a href="#tv-${id}">${listName(id,1)}</a>`}};
@@ -20,7 +20,7 @@ V.tv=async()=>{const my=run;if(!LISTS||!DICT){app.innerHTML=head('Từ vựng')+
 function tvIndex(){const y=tvSet,t=tvTest[y],A=LISTS[y],cnt=L=>L.reduce((s,x)=>s+x.length,0),all=t=>cnt(Object.values(A[t]).flat()),n=Object.keys(A).reduce((s,t)=>s+all(t),0);
  app.innerHTML=`${head('Từ vựng '+y,'',`${n.toLocaleString('vi-VN')} từ và cụm từ hay gặp trong 10 test Reading, chia theo Part 5, 6, 7.`)}<div class="tvs">${pills('Chọn năm',SETS.map(x=>[x,x]),y)}</div>
  <div class="tvh" role="radiogroup" aria-label="Chọn test">${Object.keys(A).map(x=>`<button role="radio" data-t="${x}" aria-checked="${x==t}"><span>Test</span><b>${x}</b></button>`).join('')}</div>
- <section class="card tvp"><h2>Test ${t}</h2><p class="mut sm">${all(t)} từ và cụm từ</p><div class="tvc">${['5','6','7'].map(p=>`<div><h3>Part ${p}</h3><div class="sets">${A[t][p].map((L,i)=>`<a href="#tv-${pre(y)}${t}-${p}-${i+1}">${A[t][p].length>1?`Danh sách ${i+1}`:'Học từ'}<small>${L.length} từ</small></a>`).join('')}</div></div>`).join('')}</div></section>`;
+ <section class="card tvp"><h2>Test ${t}</h2><p class="mut sm">${all(t)} từ và cụm từ</p><div class="tvc">${['5','6','7'].map(p=>`<div><h3>Part ${p}</h3><div class="sets">${A[t][p].map((L,i)=>`<a href="#tv-${pre(y)}${t}-${p}-${i+1}">${A[t][p].length>1?`${p}.${i+1}`:'Học từ'}<small>${L.length} từ</small></a>`).join('')}</div></div>`).join('')}</div></section>`;
  const pick=(sel,f)=>app.querySelectorAll(sel).forEach(b=>b.onclick=()=>{f(b);const k=scrollY;tvIndex();scrollTo(0,k);$(sel+'[aria-checked=true]').focus({preventScroll:true})});
  pick('[data-p]',b=>{tvSet=b.dataset.p;history.replaceState(null,'','#tv-'+tvSet)});pick('[data-t]',b=>tvTest[tvSet]=b.dataset.t)}
 function listPage(S){tvTest[S.y]=S.t;tvSet=S.y;const A=allLists(S.y),i=A.indexOf(S.id),go=(j,t)=>A[j]?`<a class="btn" href="#tv-${A[j]}">${t}: ${listName(A[j])}</a>`:'';
