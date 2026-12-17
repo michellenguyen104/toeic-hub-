@@ -30,21 +30,21 @@ V.flash=async()=>{if(!await studyReady('flash','Flashcard'))return;const my=run;
  const move=d=>{if(i+d<0)return;i+=d;open=false;draw()};
  const say=w=>()=>speak(w,'en-US');
  function draw(){const n=list.length;
-  const top=`${head('Flashcard',bk)}<div class="quiz"><div class="fo">${S?`<span class="mut">${S.words.length} từ và cụm từ</span>`:pills('Chọn từ',srcs(),src)}<button id="fd">Mặt trước: ${flashDir=='en'?'tiếng Anh':'nghĩa tiếng Việt'}</button></div>`;
+  const top=`${head('Flashcard',bk)}<div class="quiz">${S?'':`<div class="fo">${pills('Chọn từ',srcs(),src)}</div>`}`;
   if(i>=n){const no=list.filter(w=>res[w]!==true),ok=n-no.length;
    app.innerHTML=`${top}<div class="card"><h2>Bạn đã xem hết ${n} thẻ</h2><p class="mut" style="margin:6px 0 18px">Đã thuộc ${ok} từ, chưa thuộc ${no.length} từ.</p><div class="row">${no.length?`<button class="pri" id="fa">Học lại ${no.length} từ chưa thuộc</button>`:''}<button id="fs">Học lại cả ${n} thẻ</button><a class="btn" href="#test${S?'-'+S.id:''}">Ôn tập - Kiểm tra</a></div>${S?toBag(no):''}</div></div>`;if(S)bagBtn(no);
    if($('#fa'))$('#fa').onclick=()=>deal(mixUp(no));$('#fs').onclick=()=>deal(mixUp(list));return tools()}
   const w=list[i],d=DICT.w[w],E=S?.ex.get(w)||d[5][0],ph=d=>`${d[2]?`<span>US <b>/${esc(d[2])}/</b></span>`:''}${d[3]?`<span>UK <b>/${esc(d[3])}/</b></span>`:''}`,ab=`<abbr title="${posName(d[0])}">${abOf(d[0])}</abbr>`,
    A=flashDir=='en'?`<span class="fh"><b class="fw" lang="en">${esc(w)}</b>${ab}</span><span class="fi">${ph(d)}</span>`:`<b class="fv">${esc(mean(w))}</b>`,more=secs(famOf(w),d[4].map(([a,v])=>[a,v]),tipOf(w)),
    B=`<div class="bk1">${picOf(w)}<div class="fh"><b lang="en">${esc(w)}</b>${ab}</div><div class="ipa"><span>US ${d[2]?`<b>/${esc(d[2])}/</b>`:''}${sayBtns('en-US','Mỹ')}</span><span>UK ${d[3]?`<b>/${esc(d[3])}/</b>`:''}${sayBtns('en-GB','Anh')}</span></div><p class="vi">${esc(mean(w))}</p>${E?`<h3>Câu ví dụ</h3><p class="exs" lang="en">${hl(E[0],w)}</p>${E[1]?`<p class="exv">${esc(E[1])}</p>`:''}`:''}</div>${more.trim()?`<div class="bk2">${more}</div>`:''}`;
-  app.innerHTML=`${top}<div class="qt"><p>Thẻ ${i+1}/${n}</p><span class="mut sm">Bấm vào thẻ để lật</span></div><div class="fc"><button class="face f1" aria-label="Lật thẻ: ${esc(flashDir=='en'?w:mean(w))}">${A}</button><div class="face f2 ${more.trim()?'two':''}" tabindex="-1" role="group" aria-label="Mặt sau" inert>${B}</div></div>
+  app.innerHTML=`${top}<div class="qt"><p>Thẻ ${i+1}/${n}</p><button id="fd">Mặt trước: ${flashDir=='en'?'tiếng Anh':'nghĩa tiếng Việt'}</button></div><div class="fc"><button class="face f1" aria-label="Lật thẻ: ${esc(flashDir=='en'?w:mean(w))}">${A}</button><div class="face f2 ${more.trim()?'two':''}" tabindex="-1" role="group" aria-label="Mặt sau" inert>${B}</div></div>
    <div class="fb"><button class="ib" id="fp" aria-label="Thẻ trước" ${i?'':'disabled'}>${ic('prev')}</button><button id="fn" class="no">Chưa thuộc</button><button id="fy" class="pri">Đã thuộc</button>${window.speechSynthesis?`<button class="ib" id="fh" aria-label="Nghe phát âm" title="Nghe phát âm">${ic('sound')}</button>`:''}</div><p id="er" class="sm bad" role="status"></p></div>`;
   app.querySelectorAll('.f2 .say').forEach(s=>s.onclick=()=>speak(w,s.dataset.l));app.querySelectorAll('.f2 .fam button').forEach(x=>x.onclick=()=>openWord(x.dataset.w,x));
   $('.fc').onclick=e=>{if(!e.target.closest('.f2 button')&&!getSelection().toString())flip()};$('#fp').onclick=()=>move(-1);if($('#fh'))$('#fh').onclick=say(w);
   const put=v=>()=>{res[w]=v;move(1);mark1(w,v).catch(saveErr);$('.f1')?.focus({preventScroll:true})};$('#fn').onclick=put(false);$('#fy').onclick=put(true);tools()}
  const low=()=>{app.insertAdjacentHTML('beforeend',cardList(S,all));$('#wh').onclick=()=>{tvHide=!tvHide;$('.cl').remove();low();$('#wh').focus({preventScroll:true})};
   $('.cl .tvl').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.matches('.wn'))openWord(b.closest('li').dataset.w,b);else{b.closest('li').classList.add('show');b.remove()}}};
- function tools(){low();app.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{src=b.dataset.p;start()});$('#fd').onclick=()=>{flashDir=flashDir=='en'?'vi':'en';open=false;draw()}}
+ function tools(){low();app.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{src=b.dataset.p;start()});if($('#fd'))$('#fd').onclick=()=>{flashDir=flashDir=='en'?'vi':'en';open=false;draw()}}
  start()};
 addEventListener('keydown',e=>{if(!/^#flash(-|$)/.test(location.hash)||e.ctrlKey||e.metaKey||e.altKey||!$('.fc'))return;if(e.key=='ArrowLeft')$('#fn').click();else if(e.key=='ArrowRight')$('#fy').click();else if(e.key==' '&&!e.target.closest('button,a,input')){e.preventDefault();$('.fc').click()}});
 
