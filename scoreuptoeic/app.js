@@ -40,9 +40,9 @@ function sideNav(){const at=location.hash.split('-')[1],quizzing=()=>quiz&&!quiz
     if(shut||quizzing()||location.hash==go)sideNav();else{location.hash=go;sideNav()}
     $(`#nav2 [data-i="${i}"]`).focus({preventScroll:true})})}
 function chrome(){
-  const h=location.hash.slice(1)||'home',gr=/^topics-\d/.test(h)?+h.slice(7):/^(topic|quiz)-/.test(h)?GROUPS.findIndex(g=>g[1].includes(h.split('-')[1])):-1,a=/^(topic|quiz|level)/.test(h)?'topics':/^(flash|test)$/.test(h)?'words':/^(class|student)/.test(h)||(h=='home'&&teacher())?'class':h;
+  const h=location.hash.slice(1)||'home',gr=/^topics-\d/.test(h)?+h.slice(7):/^(topic|quiz)-/.test(h)?GROUPS.findIndex(g=>g[1].includes(h.split('-')[1])):-1,a=/^(topic|quiz|level)/.test(h)?'topics':/^(flash|test)$/.test(h)?'words':/^(tv|flash|test)\b/.test(h)?'tv':/^(class|student)/.test(h)||(h=='home'&&teacher())?'class':h;
   const land=h=='welcome'||(h=='home'&&!user);$('.shell').classList.toggle('land',land);$('#brand').innerHTML=mark();$('#tag').textContent=TAG;document.title=`${CONFIG.siteName} | ${TAG}`;
-  const items=teacher()?[['class','people','Theo dõi lớp'],['topics','book','Chủ điểm'],['words','bag','Giỏ từ vựng']]:[['home','home',user?'Tổng quan':'Trang chủ'],['topics','book','Chủ điểm'],...(user?[['words','bag','Giỏ từ vựng'],['history','chart','Kết quả']]:[])];
+  const items=teacher()?[['class','people','Theo dõi lớp'],['topics','book','Chủ điểm'],['tv','cards','Từ vựng'],['words','bag','Giỏ từ vựng']]:[['home','home',user?'Tổng quan':'Trang chủ'],['topics','book','Chủ điểm'],['tv','cards','Từ vựng'],...(user?[['words','bag','Giỏ từ vựng'],['history','chart','Kết quả']]:[])];
   $('#nav').innerHTML=items.map(([k,i,t])=>`<a href="#${k}" ${a==k||(k=='home'&&land&&!user)?'class="on" aria-current="page"':''}>${ic(i)}<span>${t}</span>${k=='words'?'<em class="cnt" hidden></em>':''}</a>`).join('');bagCount();
   sideAt=gr;sideOpen=gr;sideNav();
   $('#acct').innerHTML=`<a class="btn ib" href="#topics-find" aria-label="Tìm chủ điểm" title="Tìm chủ điểm">${ic('find')}</a>`+(user?`<span class="who"><span class="av" aria-hidden="true">${(first(user.full_name)[0]||'M').toUpperCase()}</span><span>${esc(user.full_name)}</span></span>${LIVE?`<button class="ib" id="out" aria-label="Đăng xuất" title="Đăng xuất">${ic('out')}</button>`:''}`:LIVE?`<a class="btn pri" href="#login">Đăng nhập</a>`:'');
