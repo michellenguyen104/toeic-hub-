@@ -1,7 +1,7 @@
 // Từ điển (chạm vào từ) và giỏ từ vựng. Nạp sau app.js và khởi động trang ở dòng cuối.
 // Nguồn phiên âm: ipa-dict (MIT) và Britfone © Jose Llarena (MIT). Nghĩa và ví dụ soạn riêng cho website.
 let DICT=null,dictP=null,basket=new Map();
-const loadDict=()=>dictP||=fetch('dict.json?v=7').then(r=>{if(!r.ok)throw Error();return r.json()}).then(d=>DICT=d).catch(()=>{dictP=null;throw Error('Không tải được từ điển. Bạn kiểm tra mạng rồi thử lại.')});
+const loadDict=()=>dictP||=fetch('dict.json?v=8').then(r=>{if(!r.ok)throw Error();return r.json()}).then(d=>DICT=d).catch(()=>{dictP=null;throw Error('Không tải được từ điển. Bạn kiểm tra mạng rồi thử lại.')});
 const POS={n:'danh từ',v:'động từ',a:'tính từ',r:'trạng từ',p:'giới từ',pr:'đại từ',c:'liên từ',d:'từ hạn định',np:'cụm danh từ',vp:'cụm động từ',ap:'cụm tính từ',rp:'cụm trạng từ',pp:'cụm giới từ',ph:'cụm từ'};
 const posName=p=>p.split(',').map(x=>POS[x]||'').filter(Boolean).join(', ');
 const baseOf=w=>{w=w.toLowerCase().replace(/’/g,"'").replace(/^[-']+|[-']+$/g,'');const has=x=>Object.hasOwn(DICT.w,x),f=x=>has(x)?x:Object.hasOwn(DICT.f,x)?DICT.f[x]:'';return f(w)||f(w.replace(/'s$|s'$/,''))};
@@ -27,7 +27,9 @@ const hiddenNow=()=>{const S=new Set;if(quiz&&!quiz.done&&location.hash.startsWi
 let dcFrom=null;
 const AB={n:'n',v:'v',a:'adj',r:'adv',p:'prep',pr:'pron',c:'conj',d:'det'};
 // Tô đậm từ đang tra trong câu ví dụ
-const hl=(t,b)=>{const B=b.includes(' ')?b.split(' ').filter(x=>x.length>2||/^(up|on|in|of|to|at|by)$/.test(x)).map(x=>baseOf(x)||x):0,P=t.split(/([A-Za-z][A-Za-z'’-]*)/);let lo=-1;if(B){const n=P.map(x=>/^[A-Za-z]/.test(x)?baseOf(x)||x.toLowerCase():0);lo=n.findIndex((x,i)=>x==B[0]&&B.every(y=>n.slice(i,i+b.split(' ').length*2+2).includes(y)))}return P.map((x,i)=>/^[A-Za-z]/.test(x)&&(B?lo>=0&&i>=lo&&i<lo+b.split(' ').length*2+2&&B.includes(baseOf(x)||x.toLowerCase()):baseOf(x)==b)?`<b>${esc(x)}</b>`:esc(x)).join('')};
+const hl0=(t,b)=>{const B=b.includes(' ')?b.split(' ').filter(x=>x.length>2||/^(up|on|in|of|to|at|by)$/.test(x)).map(x=>baseOf(x)||x):0,P=t.split(/([A-Za-z][A-Za-z'’-]*)/);let lo=-1;if(B){const n=P.map(x=>/^[A-Za-z]/.test(x)?baseOf(x)||x.toLowerCase():0);lo=n.findIndex((x,i)=>x==B[0]&&B.every(y=>n.slice(i,i+b.split(' ').length*2+2).includes(y)))}return P.map((x,i)=>/^[A-Za-z]/.test(x)&&(B?lo>=0&&i>=lo&&i<lo+b.split(' ').length*2+2&&B.includes(baseOf(x)||x.toLowerCase()):baseOf(x)==b)?`<b>${esc(x)}</b>`:esc(x)).join('')};
+// Từ ở dạng số nhiều hoặc đã chia mà từ điển chưa có: dò theo phần đầu của từ
+const hl=(t,b)=>{const h=hl0(t,b);if(h.includes('<b>'))return h;const R=b.toLowerCase().split(/[^a-zé'’-]+/).filter(x=>x.length>3||/^(up|on|in|of|to|for)$/.test(x)).map(x=>x.length>4?x.slice(0,Math.max(4,x.length-2)):x);return t.split(/([A-Za-zé][A-Za-zé'’-]*)/).map(x=>{const y=x.toLowerCase();return /^[a-zé]/.test(y)&&R.some(r=>r.length<4?y==r:y.startsWith(r)&&y.length<r.length+6)?`<b>${esc(x)}</b>`:esc(x)}).join('')};
 function closeWord(back){const c=$('#dc');if(!c)return;c.remove();document.querySelectorAll('.w.on').forEach(e=>e.classList.remove('on'));if(back&&dcFrom?.isConnected)dcFrom.focus?.({preventScroll:true})}
 function openWord(shown,el){const b=baseOf(shown);if(!b)return;closeWord();dcFrom=el;const [pos,vi,us,uk,col,ex]=DICT.w[b],hide=hiddenNow(),E=ex.find(e=>!hide.has(e[0])),fam=(DICT.g.find(g=>g.includes(b))||[]).filter(x=>x!=b),tip=Object.hasOwn(DICT.t,b)?DICT.t[b]:'';
  const ctx=el?.closest('.sen,.rv,li,p')?.textContent||'',cn=' '+norm(ctx)+' ',C=col.map(([a,v])=>[a,v,ctx&&a.includes(' ')&&cn.includes(' '+norm(a)+' ')]).sort((x,y)=>y[2]-x[2]);

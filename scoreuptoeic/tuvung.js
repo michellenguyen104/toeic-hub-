@@ -1,6 +1,6 @@
 // Từ vựng theo từng đề: #tv, #tv-<test>-<part>-<số danh sách> (bộ 2026), #tv-2024-<test>-<part>-<số danh sách>. Dữ liệu: lists.json, mỗi mục [từ, nghĩa trong đề, có trong mấy đề, câu ví dụ riêng nếu câu trong từ điển lệch nghĩa]
 let LISTS=null,listP=null,tvHide=false;const tvTest={2026:'1',2024:'1'};
-const loadLists=()=>listP||=fetch('lists.json?v=5').then(r=>{if(!r.ok)throw Error();return r.json()}).then(d=>LISTS=d).catch(()=>{listP=null;throw Error('Không mở được danh sách từ. Bạn kiểm tra mạng rồi tải lại trang.')});
+const loadLists=()=>listP||=fetch('lists.json?v=6').then(r=>{if(!r.ok)throw Error();return r.json()}).then(d=>LISTS=d).catch(()=>{listP=null;throw Error('Không mở được danh sách từ. Bạn kiểm tra mạng rồi tải lại trang.')});
 // Hai bộ đề: 2026 và 2024. Đường dẫn của bộ 2026 không ghi năm, bộ 2024 có "2024-" ở trước số test
 const SETS=['2026','2024'];
 const cutId=id=>{const m=id.match(/^(?:(20\d\d)-)?(\d+)-([567])-(\d+)$/);return m&&{y:m[1]||SETS[0],t:m[2],p:m[3],k:+m[4]}};
