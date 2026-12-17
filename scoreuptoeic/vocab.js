@@ -8,7 +8,7 @@ const baseOf=w=>{w=w.toLowerCase().replace(/’/g,"'").replace(/^[-']+|[-']+$/g,
 // Chữ không dấu mà tiếng Việt cũng có: không gạch chân khi nằm giữa câu tiếng Việt
 const BOTH=new Set('a an am and ban bay be bo but by can cam cho chi chia co come con cu cut day do dot du em gian gi go ha hai han hang hat ho hay hop in it ki la lay len lo long lot man me mua my nam nay ng no now nhanh noi nho on ong per pin ra ray run sale sai sang sau so song soap tai tam tan ten test the theo thu thang tham tin to top tra trong tu tung van vay ve vi vo xe xin xa long sung thing tong dung than thank theme then kem an mai may mang men mong tap tim tin tho cao bang'.split(' '));
 const VIET=/[À-ÃÈ-ÊÌÍÒ-ÕÙÚÝà-ãè-êìíò-õùúýĂăĐđĨĩŨũƠơƯưẠ-ỹ]/;
-const ZONE='.psg,.sen:not(.noq),.ch.done,.why,.rv,article';
+const ZONE='.psg,.o6,.sen:not(.noq),.ch.done,.why,.rv,article';
 function markWords(root){if(!DICT)return;const z=root.matches?.(ZONE)||root.closest?.(ZONE)?[root]:[...root.querySelectorAll(ZONE)];
  for(const el of z){const t=[],W=document.createTreeWalker(el,NodeFilter.SHOW_TEXT,{acceptNode:n=>n.parentElement.closest('.w,a,button,summary,svg,.o,.tag')||!/[A-Za-z]{2}|\b[aAI]\b/.test(n.data)?NodeFilter.FILTER_REJECT:NodeFilter.FILTER_ACCEPT});
   while(W.nextNode())t.push(W.currentNode);
@@ -23,7 +23,7 @@ const findWords=(t,n)=>{const s=t.trim().toLowerCase(),b=baseOf(s);return [...ne
 const speak=(w,l)=>{const u=new SpeechSynthesisUtterance(w);u.lang=l;u.rate=.9;const v=speechSynthesis.getVoices().find(v=>v.lang.replace('_','-')==l);if(v)u.voice=v;speechSynthesis.cancel();speechSynthesis.speak(u)};
 const norm=s=>s.toLowerCase().replace(/[^a-z' -]/g,' ').split(/\s+/).map(w=>baseOf(w)||w).join(' ');
 // Không để lộ câu đang làm mà chưa trả lời
-const hiddenNow=()=>{const S=new Set;if(quiz&&!quiz.done&&location.hash.startsWith('#quiz'))quiz.qs.forEach((q,i)=>{if(quiz.lim||quiz.ans[i]==null)S.add(q[0].replace(/_{2,}/,q[1][q[2]]))});return S};
+const hiddenNow=()=>{const S=new Set;if(quiz&&!quiz.done&&location.hash.startsWith('#quiz'))quiz.qs.forEach((q,i)=>{if(quiz.lim||quiz.doan||quiz.ans[i]==null)S.add(q[0].replace(/_{2,}/,q[1][q[2]]))});return S};
 let dcFrom=null;
 const AB={n:'n',v:'v',a:'adj',r:'adv',p:'prep',pr:'pron',c:'conj',d:'det'};
 // Tô đậm từ đang tra trong câu ví dụ
