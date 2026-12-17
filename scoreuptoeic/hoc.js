@@ -16,12 +16,15 @@ const saveErr=x=>{const e=$('#er');if(e)e.textContent='Chưa lưu được vào 
 // Học theo danh sách của test: lưu các từ chưa nhớ vào giỏ để ôn sau
 const toBag=L=>{const n=L.filter(w=>!basket.has(w)).length;return n&&user?`<div class="mv"><button id="tb">Lưu ${n} từ chưa nhớ vào giỏ</button></div><p id="er" class="sm" role="status"></p>`:''};
 const bagBtn=L=>{const b=$('#tb');if(b)b.onclick=async()=>{const N=L.filter(w=>!basket.has(w));b.disabled=true;try{for(const w of N)await keepWord(w);b.remove();$('#er').textContent=`Đã lưu ${N.length} từ vào giỏ.`}catch(x){b.disabled=false;saveErr(x)}}};
-let flashDir='en';
-V.flash=async()=>{if(!await studyReady('flash','Flashcard'))return;
+let flashDir='en',PIC=null,picP;
+// Tranh minh họa (Fluent Emoji và Flat Color Icons, giấy phép MIT). Không tải được thì thẻ vẫn dùng bình thường.
+const loadPic=()=>picP||=fetch('tranh.json?v=1').then(r=>{if(!r.ok)throw Error();return r.json()}).then(d=>PIC=d).catch(()=>{picP=null});
+const picOf=w=>PIC&&Object.hasOwn(PIC.w,w)?`<span class="tr" aria-hidden="true">${PIC.w[w].map(i=>{const [n,s]=PIC.s[i];return `<img alt="" src="data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${n} ${n}">${s}</svg>`).replace(/'/g,'%27')}">`}).join('')}</span>`:'';
+V.flash=async()=>{if(!await studyReady('flash','Flashcard'))return;const my=run;await Promise.race([loadPic(),new Promise(r=>setTimeout(r,2500))]);if(my!=run)return;
  const S=studyList(),pick=s=>S?S.words:bagWords(s),mean=w=>S?.vi.get(w)||DICT.w[w][1],bk=S?S.back:back;
  let src=bagWords('new').length?'new':'all',list,i,open,res;
  const deal=L=>{list=L;i=0;open=false;res={};draw()},start=()=>deal(mixUp(pick(src)));
- const flip=()=>{open=!open;const c=$('.fc');c.classList.toggle('open',open);c.querySelector('.f1').setAttribute('aria-hidden',open);c.querySelector('.f2').setAttribute('aria-hidden',!open);$('#fl').textContent=open?c.querySelector('.f2').textContent.trim():''};
+ const flip=()=>{open=!open;const c=$('.fc'),f=c.querySelector('.f1'),k=c.querySelector('.f2');c.classList.toggle('open',open);f.inert=open;k.inert=!open;(open?k:f).focus({preventScroll:true})};
  const move=d=>{if(i+d<0)return;i+=d;open=false;draw()};
  const say=w=>()=>speak(w,'en-US');
  function draw(){const n=list.length;
@@ -29,11 +32,14 @@ V.flash=async()=>{if(!await studyReady('flash','Flashcard'))return;
   if(i>=n){const no=list.filter(w=>res[w]!==true),ok=n-no.length;
    app.innerHTML=`${top}<div class="card"><h2>Bạn đã xem hết ${n} thẻ</h2><p class="mut" style="margin:6px 0 18px">Đã thuộc ${ok} từ, chưa thuộc ${no.length} từ.</p><div class="row">${no.length?`<button class="pri" id="fa">Học lại ${no.length} từ chưa thuộc</button>`:''}<button id="fs">Học lại cả ${n} thẻ</button><a class="btn" href="#test${S?'-'+S.id:''}">Ôn tập - Kiểm tra</a></div>${S?toBag(no):''}</div></div>`;if(S)bagBtn(no);
    if($('#fa'))$('#fa').onclick=()=>deal(mixUp(no));$('#fs').onclick=()=>deal(mixUp(list));return tools()}
-  const w=list[i],d=DICT.w[w],E=S?.ex.get(w)||d[5][0],A=`<b class="fw" lang="en">${esc(w)}</b><span class="fp"><abbr title="${posName(d[0])}">${abOf(d[0])}</abbr>${d[2]?`<span class="fi">/${esc(d[2])}/</span>`:''}</span>`,B=`<b class="fv">${esc(mean(w))}</b>`,X=`${d[4][0]?`<span><b lang="en">${esc(d[4][0][0])}</b>: ${esc(d[4][0][1])}</span>`:''}${E?`<i lang="en">${hl(E[0],w)}</i>`:''}`;
-  app.innerHTML=`${top}<div class="qt"><p>Thẻ ${i+1}/${n}</p><span class="mut sm">Bấm vào thẻ để lật</span></div><button class="fc" aria-label="Lật thẻ"><span class="face f1">${flashDir=='en'?A:B}</span><span class="face f2" aria-hidden="true">${flashDir=='en'?B:A}${X}</span></button><p id="fl" class="vh" aria-live="polite"></p>
+  const w=list[i],d=DICT.w[w],E=S?.ex.get(w)||d[5][0],ph=d=>`${d[2]?`<span>US <b>/${esc(d[2])}/</b></span>`:''}${d[3]?`<span>UK <b>/${esc(d[3])}/</b></span>`:''}`,ab=`<abbr title="${posName(d[0])}">${abOf(d[0])}</abbr>`,
+   A=flashDir=='en'?`<span class="fh"><b class="fw" lang="en">${esc(w)}</b>${ab}</span><span class="fi">${ph(d)}</span>`:`<b class="fv">${esc(mean(w))}</b>`,more=secs(famOf(w),d[4].map(([a,v])=>[a,v]),tipOf(w)),
+   B=`<div class="bk1">${picOf(w)}<div class="fh"><b lang="en">${esc(w)}</b>${ab}</div><div class="ipa"><span>US ${d[2]?`<b>/${esc(d[2])}/</b>`:''}${sayBtns('en-US','Mỹ')}</span><span>UK ${d[3]?`<b>/${esc(d[3])}/</b>`:''}${sayBtns('en-GB','Anh')}</span></div><p class="vi">${esc(mean(w))}</p>${E?`<h3>Câu ví dụ</h3><p class="exs" lang="en">${hl(E[0],w)}</p>${E[1]?`<p class="exv">${esc(E[1])}</p>`:''}`:''}</div>${more.trim()?`<div class="bk2">${more}</div>`:''}`;
+  app.innerHTML=`${top}<div class="qt"><p>Thẻ ${i+1}/${n}</p><span class="mut sm">Bấm vào thẻ để lật</span></div><div class="fc"><button class="face f1" aria-label="Lật thẻ: ${esc(flashDir=='en'?w:mean(w))}">${A}</button><div class="face f2 ${more.trim()?'two':''}" tabindex="-1" role="group" aria-label="Mặt sau" inert>${B}</div></div>
    <div class="fb"><button class="ib" id="fp" aria-label="Thẻ trước" ${i?'':'disabled'}>${ic('prev')}</button><button id="fn" class="no">Chưa thuộc</button><button id="fy" class="pri">Đã thuộc</button>${window.speechSynthesis?`<button class="ib" id="fh" aria-label="Nghe phát âm" title="Nghe phát âm">${ic('sound')}</button>`:''}</div><p id="er" class="sm bad" role="status"></p><p class="mut sm kb">Bàn phím: phím cách để lật, mũi tên trái là chưa thuộc, mũi tên phải là đã thuộc.</p></div>`;
-  $('.fc').onclick=flip;$('#fp').onclick=()=>move(-1);if($('#fh'))$('#fh').onclick=say(w);
-  const put=v=>()=>{res[w]=v;move(1);mark1(w,v).catch(saveErr);$('.fc')?.focus({preventScroll:true})};$('#fn').onclick=put(false);$('#fy').onclick=put(true);tools()}
+  app.querySelectorAll('.f2 .say').forEach(s=>s.onclick=()=>speak(w,s.dataset.l));app.querySelectorAll('.f2 .fam button').forEach(x=>x.onclick=()=>openWord(x.dataset.w,x));
+  $('.fc').onclick=e=>{if(!e.target.closest('.f2 button')&&!getSelection().toString())flip()};$('#fp').onclick=()=>move(-1);if($('#fh'))$('#fh').onclick=say(w);
+  const put=v=>()=>{res[w]=v;move(1);mark1(w,v).catch(saveErr);$('.f1')?.focus({preventScroll:true})};$('#fn').onclick=put(false);$('#fy').onclick=put(true);tools()}
  function tools(){app.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{src=b.dataset.p;start()});$('#fd').onclick=()=>{flashDir=flashDir=='en'?'vi':'en';open=false;draw()}}
  start()};
 addEventListener('keydown',e=>{if(!/^#flash(-|$)/.test(location.hash)||e.ctrlKey||e.metaKey||e.altKey||!$('.fc'))return;if(e.key=='ArrowLeft')$('#fn').click();else if(e.key=='ArrowRight')$('#fy').click();else if(e.key==' '&&!e.target.closest('button,a,input')){e.preventDefault();$('.fc').click()}});

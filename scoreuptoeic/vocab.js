@@ -30,17 +30,20 @@ const AB={n:'n',v:'v',a:'adj',r:'adv',p:'prep',pr:'pron',c:'conj',d:'det'};
 const hl0=(t,b)=>{const B=b.includes(' ')?b.split(' ').filter(x=>x.length>2||/^(up|on|in|of|to|at|by)$/.test(x)).map(x=>baseOf(x)||x):0,P=t.split(/([A-Za-z][A-Za-z'’-]*)/);let lo=-1;if(B){const n=P.map(x=>/^[A-Za-z]/.test(x)?baseOf(x)||x.toLowerCase():0);lo=n.findIndex((x,i)=>x==B[0]&&B.every(y=>n.slice(i,i+b.split(' ').length*2+2).includes(y)))}return P.map((x,i)=>/^[A-Za-z]/.test(x)&&(B?lo>=0&&i>=lo&&i<lo+b.split(' ').length*2+2&&B.includes(baseOf(x)||x.toLowerCase()):baseOf(x)==b)?`<b>${esc(x)}</b>`:esc(x)).join('')};
 // Từ ở dạng số nhiều hoặc đã chia mà từ điển chưa có: dò theo phần đầu của từ
 const hl=(t,b)=>{const h=hl0(t,b);if(h.includes('<b>'))return h;const R=b.toLowerCase().split(/[^a-zé'’-]+/).filter(x=>x.length>3||/^(up|on|in|of|to|for)$/.test(x)).map(x=>x.length>4?x.slice(0,Math.max(4,x.length-2)):x);return t.split(/([A-Za-zé][A-Za-zé'’-]*)/).map(x=>{const y=x.toLowerCase();return /^[a-zé]/.test(y)&&R.some(r=>r.length<4?y==r:y.startsWith(r)&&y.length<r.length+6)?`<b>${esc(x)}</b>`:esc(x)}).join('')};
+// Phần word family, collocation và mẹo: dùng cho thẻ nghĩa và mặt sau flashcard
+const famOf=b=>(DICT.g.find(g=>g.includes(b))||[]).filter(x=>x!=b),tipOf=b=>Object.hasOwn(DICT.t,b)?DICT.t[b]:'',sayBtns=window.speechSynthesis?(l,n)=>`<button class="ib say" data-l="${l}" aria-label="Nghe giọng ${n}" title="Nghe giọng ${n}">${ic('sound')}</button>`:()=>'';
+const secs=(fam,C,tip)=>`${fam.length?`<h3>Word family</h3><ul class="fam">${fam.map(x=>`<li><button data-w="${esc(x)}" aria-label="Xem từ ${esc(x)}"><b lang="en">${esc(x)}</b><i>${DICT.w[x][0].split(',').map(p=>AB[p]||'').filter(Boolean).join(', ')}</i><span>${esc(DICT.w[x][1])}</span></button></li>`).join('')}</ul>`:''}
+ ${C.length?`<h3>Collocation và phrasal verb hay gặp</h3><ul class="col2">${C.map(([a,v,on])=>`<li class="${on?'now':''}"><b lang="en">${esc(a)}</b><span>${esc(v)}${on?' (có trong câu này)':''}</span></li>`).join('')}</ul>`:''}
+ ${tip?`<div class="tipx"><h3>Mẹo TOEIC</h3><p>${esc(tip).replace(/\*([^*]+)\*/g,'<b lang="en">$1</b>')}</p></div>`:''}`;
 function closeWord(back){const c=$('#dc');if(!c)return;c.remove();document.querySelectorAll('.w.on').forEach(e=>e.classList.remove('on'));if(back&&dcFrom?.isConnected)dcFrom.focus?.({preventScroll:true})}
-function openWord(shown,el){const b=baseOf(shown);if(!b)return;closeWord();dcFrom=el;const [pos,vi,us,uk,col,ex]=DICT.w[b],hide=hiddenNow(),E=ex.find(e=>!hide.has(e[0])),fam=(DICT.g.find(g=>g.includes(b))||[]).filter(x=>x!=b),tip=Object.hasOwn(DICT.t,b)?DICT.t[b]:'';
+function openWord(shown,el){const b=baseOf(shown);if(!b)return;closeWord();dcFrom=el;const [pos,vi,us,uk,col,ex]=DICT.w[b],hide=hiddenNow(),E=ex.find(e=>!hide.has(e[0])),fam=famOf(b),tip=tipOf(b);
  const ctx=el?.closest('.sen,.rv,li,p')?.textContent||'',cn=' '+norm(ctx)+' ',C=col.map(([a,v])=>[a,v,ctx&&a.includes(' ')&&cn.includes(' '+norm(a)+' ')]).sort((x,y)=>y[2]-x[2]);
- const say=window.speechSynthesis?(l,n)=>`<button class="ib say" data-l="${l}" aria-label="Nghe giọng ${n}" title="Nghe giọng ${n}">${ic('sound')}</button>`:()=>'';
+ const say=sayBtns;
  const c=document.createElement('div');c.id='dc';c.setAttribute('role','dialog');c.setAttribute('aria-label','Nghĩa của từ '+b);c.tabIndex=-1;
  c.innerHTML=`<div class="dh"><div><h2 lang="en">${esc(b)}</h2><span class="mut sm">${posName(pos)}</span></div><button class="ib" id="dx" aria-label="Đóng">${ic('close')}</button></div>
  <div class="ipa"><span>US ${us?`<b>/${esc(us)}/</b>`:''}${say('en-US','Mỹ')}</span><span>UK ${uk?`<b>/${esc(uk)}/</b>`:''}${say('en-GB','Anh')}</span></div>
  <p class="vi">${esc(vi)}</p>
- ${fam.length?`<h3>Word family</h3><ul class="fam">${fam.map(x=>`<li><button data-w="${esc(x)}" aria-label="Xem từ ${esc(x)}"><b lang="en">${esc(x)}</b><i>${DICT.w[x][0].split(',').map(p=>AB[p]||'').filter(Boolean).join(', ')}</i><span>${esc(DICT.w[x][1])}</span></button></li>`).join('')}</ul>`:''}
- ${C.length?`<h3>Collocation và phrasal verb hay gặp</h3><ul class="col2">${C.map(([a,v,on])=>`<li class="${on?'now':''}"><b lang="en">${esc(a)}</b><span>${esc(v)}${on?' (có trong câu này)':''}</span></li>`).join('')}</ul>`:''}
- ${tip?`<div class="tipx"><h3>Mẹo TOEIC</h3><p>${esc(tip).replace(/\*([^*]+)\*/g,'<b lang="en">$1</b>')}</p></div>`:''}
+ ${secs(fam,C,tip)}
  ${E?`<h3>Câu ví dụ</h3><p class="exs" lang="en">${hl(E[0],b)}</p>`:ex.length?'<p class="mut sm">Câu ví dụ sẽ hiện sau khi bạn trả lời câu này.</p>':''}
  <div class="df"><span id="dmsg" class="sm" role="status"></span><span id="dbtn"></span></div>`;
  document.body.append(c);el?.classList?.contains('w')&&el.classList.add('on');
