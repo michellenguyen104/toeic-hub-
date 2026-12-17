@@ -16,7 +16,7 @@ const AB2={n:'n',v:'v',a:'adj',r:'adv',p:'prep',pr:'pron',c:'conj',d:'det',np:'n
 V.tv=async()=>{const my=run;if(!LISTS||!DICT){app.innerHTML=head('Từ vựng')+'<p class="mut">Đang mở danh sách từ…</p>';await Promise.all([loadLists(),loadDict()]);if(my!=run)return}
  const S=studyList();if(S)return listPage(S);
  const y0=location.hash.slice(4);if(SETS.includes(y0))tvSet=y0;tvIndex()};
-// Trang chọn đề: hàng năm, hàng 10 test, rồi ba phần của test đang chọn nằm cạnh nhau
+// Trang chọn đề: hàng năm, hàng 10 test, rồi ba phần của test đang chọn xếp hàng dọc
 function tvIndex(){const y=tvSet,t=tvTest[y],A=LISTS[y],cnt=L=>L.reduce((s,x)=>s+x.length,0),all=t=>cnt(Object.values(A[t]).flat()),n=Object.keys(A).reduce((s,t)=>s+all(t),0);
  app.innerHTML=`${head('Từ vựng '+y,'',`${n.toLocaleString('vi-VN')} từ và cụm từ hay gặp trong 10 test Reading, chia theo Part 5, 6, 7.`)}<div class="tvs">${pills('Chọn năm',SETS.map(x=>[x,x]),y)}</div>
  <div class="tvh" role="radiogroup" aria-label="Chọn test">${Object.keys(A).map(x=>`<button role="radio" data-t="${x}" aria-checked="${x==t}"><span>Test</span><b>${x}</b></button>`).join('')}</div>
