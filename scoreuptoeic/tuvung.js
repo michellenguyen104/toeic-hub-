@@ -1,10 +1,10 @@
-// Từ vựng theo từng đề: #tv (10 test), #tv-<test>-<part>-<số danh sách>. Dữ liệu: lists.json, mỗi mục [từ, nghĩa trong đề, có trong mấy đề]
+// Từ vựng theo từng đề: #tv (10 test), #tv-<test>-<part>-<số danh sách>. Dữ liệu: lists.json, mỗi mục [từ, nghĩa trong đề, có trong mấy đề, câu ví dụ riêng nếu câu trong từ điển lệch nghĩa]
 let LISTS=null,listP=null,tvHide=false;const tvOpen=new Set(['1']);
-const loadLists=()=>listP||=fetch('lists.json?v=1').then(r=>{if(!r.ok)throw Error();return r.json()}).then(d=>LISTS=d).catch(()=>{listP=null;throw Error('Không mở được danh sách từ. Bạn kiểm tra mạng rồi tải lại trang.')});
+const loadLists=()=>listP||=fetch('lists.json?v=2').then(r=>{if(!r.ok)throw Error();return r.json()}).then(d=>LISTS=d).catch(()=>{listP=null;throw Error('Không mở được danh sách từ. Bạn kiểm tra mạng rồi tải lại trang.')});
 // Danh sách đang học, lấy từ đường dẫn #tv-, #flash- hoặc #test-<test>-<part>-<số>
 const studyList=()=>{const m=location.hash.match(/^#(?:tv|flash|test)-(\d+)-([567])-(\d+)$/),L=m&&LISTS?.[m[1]]?.[m[2]]?.[m[3]-1];if(!L)return null;
  const id=m.slice(1,4).join('-'),name=`Test ${m[1]} - Part ${m[2]}${LISTS[m[1]][m[2]].length>1?` - Danh sách ${m[3]}`:''}`;
- return {id,t:m[1],name,rows:L,words:L.map(x=>x[0]),vi:new Map(L.map(x=>[x[0],x[1]])),back:`<a href="#tv-${id}">${name}</a>`}};
+ return {id,t:m[1],name,rows:L,words:L.map(x=>x[0]),vi:new Map(L.map(x=>[x[0],x[1]])),ex:new Map(L.filter(x=>x[3]).map(x=>[x[0],[x[3]]])),back:`<a href="#tv-${id}">${name}</a>`}};
 const allLists=()=>Object.keys(LISTS).flatMap(t=>['5','6','7'].flatMap(p=>LISTS[t][p].map((_,i)=>`${t}-${p}-${i+1}`)));
 const listName=id=>{const [t,p,k]=id.split('-');return `Test ${t} - Part ${p}${LISTS[t][p].length>1?` - Danh sách ${k}`:''}`};
 V.tv=async()=>{const my=run;if(!LISTS||!DICT){app.innerHTML=head('Từ vựng theo test')+'<p class="mut">Đang mở danh sách từ…</p>';await Promise.all([loadLists(),loadDict()]);if(my!=run)return}
@@ -17,7 +17,7 @@ function listPage(S){tvOpen.add(S.t);const A=allLists(),i=A.indexOf(S.id),go=(j,
  app.innerHTML=`${head(S.name,'<a href="#tv">Từ vựng theo test</a>',`${S.rows.length} từ và cụm từ. Chạm vào từ để xem đầy đủ.`)}
  <div class="st2"><a class="card" href="#flash-${S.id}"><span class="ic">${ic('cards')}</span><span><b>Flashcard</b><small>Lật thẻ để nhớ từ và nghĩa</small></span></a><a class="card" href="#test-${S.id}"><span class="ic">${ic('check')}</span><span><b>Ôn tập - Kiểm tra</b><small>Trắc nghiệm và Đúng / Sai</small></span></a></div>
  <section class="card"><div class="wt"><button id="wh" aria-pressed="${tvHide}">${tvHide?'Hiện nghĩa':'Che nghĩa để tự kiểm tra'}</button><button id="wc">Sao chép cho Quizlet</button></div><p id="wm" class="mut sm" role="status"></p>
- <ul class="wl tvl ${user?'':'g'}">${S.rows.map(([w,v,n])=>{const d=DICT.w[w],E=d[5][0];return `<li data-w="${esc(w)}"><button class="wn" lang="en"><b>${esc(w)}</b><span>${d[2]?`/${esc(d[2])}/`:''}</span></button><div class="wv">${tvHide?'<button class="wp">Xem nghĩa</button>':''}<div ${tvHide?'hidden':''}><i>${posName(d[0])}</i> ${esc(v)}${n>3?`<em class="tag">Gặp ở ${n} test</em>`:''}${E?`<p lang="en">${hl(E[0],w)}</p>`:''}</div></div>${addBtn(w)}</li>`}).join('')}</ul></section>
+ <ul class="wl tvl ${user?'':'g'}">${S.rows.map(([w,v,n,x])=>{const d=DICT.w[w],E=x?[x]:d[5][0];return `<li data-w="${esc(w)}"><button class="wn" lang="en"><b>${esc(w)}</b><span>${d[2]?`/${esc(d[2])}/`:''}</span></button><div class="wv">${tvHide?'<button class="wp">Xem nghĩa</button>':''}<div ${tvHide?'hidden':''}><i>${posName(d[0])}</i> ${esc(v)}${n>3?`<em class="tag">Gặp ở ${n} test</em>`:''}${E?`<p lang="en">${hl(E[0],w)}</p>`:''}</div></div>${addBtn(w)}</li>`}).join('')}</ul></section>
  <div class="row">${go(i-1,'Trước')}${go(i+1,'Tiếp')}</div>`;
  $('#wh').onclick=()=>{tvHide=!tvHide;const y=scrollY;listPage(S);scrollTo(0,y)};
  $('#wc').onclick=async()=>{try{await navigator.clipboard.writeText(S.rows.map(([w,v])=>`${w}\t${v}${DICT.w[w][2]?` /${DICT.w[w][2]}/`:''}`).join('\n'));$('#wm').textContent=`Đã sao chép ${S.rows.length} từ. Vào Quizlet, tạo học phần, chọn Nhập rồi dán.`}catch{$('#wm').textContent='Trình duyệt không cho sao chép.'}};

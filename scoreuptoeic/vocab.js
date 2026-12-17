@@ -1,7 +1,7 @@
 // Từ điển (chạm vào từ) và giỏ từ vựng. Nạp sau app.js và khởi động trang ở dòng cuối.
 // Nguồn phiên âm: ipa-dict (MIT) và Britfone © Jose Llarena (MIT). Nghĩa và ví dụ soạn riêng cho website.
 let DICT=null,dictP=null,basket=new Map();
-const loadDict=()=>dictP||=fetch('dict.json?v=5').then(r=>{if(!r.ok)throw Error();return r.json()}).then(d=>DICT=d).catch(()=>{dictP=null;throw Error('Không tải được từ điển. Bạn kiểm tra mạng rồi thử lại.')});
+const loadDict=()=>dictP||=fetch('dict.json?v=6').then(r=>{if(!r.ok)throw Error();return r.json()}).then(d=>DICT=d).catch(()=>{dictP=null;throw Error('Không tải được từ điển. Bạn kiểm tra mạng rồi thử lại.')});
 const POS={n:'danh từ',v:'động từ',a:'tính từ',r:'trạng từ',p:'giới từ',pr:'đại từ',c:'liên từ',d:'từ hạn định',np:'cụm danh từ',vp:'cụm động từ',ap:'cụm tính từ',rp:'cụm trạng từ',pp:'cụm giới từ',ph:'cụm từ'};
 const posName=p=>p.split(',').map(x=>POS[x]||'').filter(Boolean).join(', ');
 const baseOf=w=>{w=w.toLowerCase().replace(/’/g,"'").replace(/^[-']+|[-']+$/g,'');const has=x=>Object.hasOwn(DICT.w,x),f=x=>has(x)?x:Object.hasOwn(DICT.f,x)?DICT.f[x]:'';return f(w)||f(w.replace(/'s$|s'$/,''))};
