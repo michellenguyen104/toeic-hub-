@@ -1,14 +1,14 @@
 // Từ điển (chạm vào từ) và giỏ từ vựng. Nạp sau app.js và khởi động trang ở dòng cuối.
 // Nguồn phiên âm: ipa-dict (MIT) và Britfone © Jose Llarena (MIT). Nghĩa và ví dụ soạn riêng cho website.
 let DICT=null,dictP=null,basket=new Map();
-const loadDict=()=>dictP||=fetch('dict.json?v=10').then(r=>{if(!r.ok)throw Error();return r.json()}).then(d=>DICT=d).catch(()=>{dictP=null;throw Error('Không tải được từ điển. Bạn kiểm tra mạng rồi thử lại.')});
+const loadDict=()=>dictP||=fetch('dict.json?v=11').then(r=>{if(!r.ok)throw Error();return r.json()}).then(d=>DICT=d).catch(()=>{dictP=null;throw Error('Không tải được từ điển. Bạn kiểm tra mạng rồi thử lại.')});
 const POS={n:'danh từ',v:'động từ',a:'tính từ',r:'trạng từ',p:'giới từ',pr:'đại từ',c:'liên từ',d:'từ hạn định',np:'cụm danh từ',vp:'cụm động từ',ap:'cụm tính từ',rp:'cụm trạng từ',pp:'cụm giới từ',ph:'cụm từ'};
 const posName=p=>p.split(',').map(x=>POS[x]||'').filter(Boolean).join(', ');
 const baseOf=w=>{w=w.toLowerCase().replace(/’/g,"'").replace(/^[-']+|[-']+$/g,'');const has=x=>Object.hasOwn(DICT.w,x),f=x=>has(x)?x:Object.hasOwn(DICT.f,x)?DICT.f[x]:'';return f(w)||f(w.replace(/'s$|s'$/,''))};
 // Chữ không dấu mà tiếng Việt cũng có: không gạch chân khi nằm giữa câu tiếng Việt
 const BOTH=new Set('a an am and ban bay be bo but by can cam cho chi chia co come con cu cut day do dot du em gian gi go ha hai han hang hat ho hay hop in it ki la lay len lo long lot man me mua my nam nay ng no now nhanh noi nho on ong per pin ra ray run sale sai sang sau so song soap tai tam tan ten test the theo thu thang tham tin to top tra trong tu tung van vay ve vi vo xe xin xa long sung thing tong dung than thank theme then kem an mai may mang men mong tap tim tin tho cao bang'.split(' '));
 const VIET=/[À-ÃÈ-ÊÌÍÒ-ÕÙÚÝà-ãè-êìíò-õùúýĂăĐđĨĩŨũƠơƯưẠ-ỹ]/;
-const ZONE='.sen:not(.noq),.ch.done,.why,.rv,article';
+const ZONE='.psg,.sen:not(.noq),.ch.done,.why,.rv,article';
 function markWords(root){if(!DICT)return;const z=root.matches?.(ZONE)||root.closest?.(ZONE)?[root]:[...root.querySelectorAll(ZONE)];
  for(const el of z){const t=[],W=document.createTreeWalker(el,NodeFilter.SHOW_TEXT,{acceptNode:n=>n.parentElement.closest('.w,a,button,summary,svg,.o,.tag')||!/[A-Za-z]{2}|\b[aAI]\b/.test(n.data)?NodeFilter.FILTER_REJECT:NodeFilter.FILTER_ACCEPT});
   while(W.nextNode())t.push(W.currentNode);
