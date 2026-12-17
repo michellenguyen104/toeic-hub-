@@ -1,6 +1,6 @@
 // Từ vựng theo từng đề: #tv (10 test), #tv-<test>-<part>-<số danh sách>. Dữ liệu: lists.json, mỗi mục [từ, nghĩa trong đề, có trong mấy đề, câu ví dụ riêng nếu câu trong từ điển lệch nghĩa]
 let LISTS=null,listP=null,tvHide=false;const tvOpen=new Set(['1']);
-const loadLists=()=>listP||=fetch('lists.json?v=2').then(r=>{if(!r.ok)throw Error();return r.json()}).then(d=>LISTS=d).catch(()=>{listP=null;throw Error('Không mở được danh sách từ. Bạn kiểm tra mạng rồi tải lại trang.')});
+const loadLists=()=>listP||=fetch('lists.json?v=3').then(r=>{if(!r.ok)throw Error();return r.json()}).then(d=>LISTS=d).catch(()=>{listP=null;throw Error('Không mở được danh sách từ. Bạn kiểm tra mạng rồi tải lại trang.')});
 // Danh sách đang học, lấy từ đường dẫn #tv-, #flash- hoặc #test-<test>-<part>-<số>
 const studyList=()=>{const m=location.hash.match(/^#(?:tv|flash|test)-(\d+)-([567])-(\d+)$/),L=m&&LISTS?.[m[1]]?.[m[2]]?.[m[3]-1];if(!L)return null;
  const id=m.slice(1,4).join('-'),name=`Test ${m[1]} - Part ${m[2]}${LISTS[m[1]][m[2]].length>1?` - Danh sách ${m[3]}`:''}`;
