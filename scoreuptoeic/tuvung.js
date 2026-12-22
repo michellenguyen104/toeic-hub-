@@ -1,7 +1,7 @@
 // Từ vựng theo từng đề: #tv, #tv-<test>-<part>-<số danh sách> (bộ 2026), #tv-2024-<test>-<part>-<số danh sách>. Dữ liệu: lists.json, mỗi mục [từ, nghĩa trong đề, có trong mấy đề, câu ví dụ riêng nếu câu trong từ điển lệch nghĩa]
 let LISTS=null,listP=null,tvHide=false;
 const getJ=u=>fetch(u).then(r=>{if(!r.ok)throw Error();return r.json()});
-const loadLists=()=>listP||=Promise.all([getJ('lists.json?v=8'),getJ('capdo.json?v=1')]).then(([d,c])=>{d.lv=c;return LISTS=d}).catch(()=>{listP=null;throw Error('Không mở được danh sách từ. Bạn kiểm tra mạng rồi tải lại trang.')});
+const loadLists=()=>listP||=Promise.all([getJ('lists.json?v=8'),getJ('capdo.json?v=2')]).then(([d,c])=>{d.lv=c;return LISTS=d}).catch(()=>{listP=null;throw Error('Không mở được danh sách từ. Bạn kiểm tra mạng rồi tải lại trang.')});
 // Các bộ đề theo năm. Đường dẫn của bộ 2026 không ghi năm, các bộ khác có năm, ví dụ "2024-", ở trước số test
 const SETS=['2026','2024','2023','lv'];
 // Bộ theo cấp độ (lv): 4 cấp, mỗi cấp nhiều danh sách 25–30 từ, đường dẫn #tv-lv-<cấp>-<số>. Dữ liệu ở capdo.json: lists[cấp] = các danh sách [từ, nghĩa], days[cấp] = [Day đầu, Day cuối] của từng danh sách, theme[Day] = chủ đề
