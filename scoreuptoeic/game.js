@@ -77,9 +77,15 @@ function makeCheck(ids,n,kind){const vi=new Map(ids.flatMap(id=>rowsOfId(id)).ma
 const newCode=()=>Array.from({length:5},()=>'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[Math.floor(Math.random()*32)]).join('');
 V.check=async()=>{if(!teacher())return location.hash='home';const my=run,code=location.hash.slice(7);app.innerHTML=head('Kiểm tra đầu giờ')+'<p class="mut">Đang mở…</p>';await Promise.all([loadLists(),loadDict()]);if(my!=run)return;
  if(code)return checkLive(code);checkSetup()};
+// Bảng chọn danh sách: hàng là test (hoặc chủ đề), cột là Part 5/6/7 (hoặc Level 1/2/3), mỗi ô một nút
+function ckTable(S){const y=S.y,lv=y=='lv',cols=lv?LVO:['5','6','7'],rows=lv?LISTS.lv.topics.map(t=>[t[0],t[1]]):Object.keys(LISTS[y]).map(t=>[t,'Test '+t]);
+ const ids=(r,c)=>lv?LISTS.lv.lists[c][r].map((_,i)=>`lv-${c}-${r}-${i+1}`):LISTS[y][r][c].map((_,i)=>`${y==SETS[0]?'':y+'-'}${r}-${c}-${i+1}`);
+ const lab=(c,i,n)=>lv?String(i+1):n>1?`${c}.${i+1}`:c;
+ return `<div class="scroll"><table class="cktb ${lv?'lv':''}"><thead><tr><th>${lv?'Chủ đề':'Test'}</th>${cols.map(c=>`<th class="${lv?LVC[c]:'pt'+c}">${lv?'Level '+c:'Part '+c}</th>`).join('')}</tr></thead><tbody>${rows.map(([r,nm])=>{const all=cols.flatMap(c=>ids(r,c)),on=all.filter(id=>S.ids.has(id)).length;
+  return `<tr><th><button class="ckr" data-row="${all.join(' ')}" aria-pressed="${on==all.length}" title="Chọn cả hàng">${esc(nm)}${on?`<small>${on} đã chọn</small>`:''}</button></th>${cols.map(c=>{const L=ids(r,c);return `<td class="${lv?LVC[c]:'pt'+c}">${L.map((id,i)=>`<button class="ckb" data-id="${id}" aria-pressed="${S.ids.has(id)}" aria-label="${esc(listName(id,1))}">${lab(c,i,L.length)}</button>`).join('')}</td>`}).join('')}</tr>`}).join('')}</tbody></table></div>`}
 function checkSetup(){const S=ckSet,ids=allLists(S.y),nW=[...S.ids].reduce((s,id)=>s+rowsOfId(id).length,0);
  app.innerHTML=`${head('Kiểm tra đầu giờ','','Chọn danh sách từ, rồi trình chiếu trên lớp hoặc tạo mã cho học viên làm trên điện thoại.')}
- <section class="card ck"><h2 class="sl">1. Chọn danh sách từ</h2>${pills('Chọn bộ',SETS.map(x=>[x,setName(x)]),S.y)}<div class="ckl" role="group" aria-label="Danh sách từ">${ids.map(id=>`<button class="ckb" data-id="${id}" aria-pressed="${S.ids.has(id)}">${esc(listName(id))}</button>`).join('')}</div><p class="mut sm">${S.ids.size?`Đã chọn ${S.ids.size} danh sách, ${nW} từ: ${[...S.ids].map(id=>esc(listName(id,1))).join('; ')}. <button class="link" id="clr">Bỏ chọn hết</button>`:'Bấm để chọn một hoặc nhiều danh sách (có thể chọn ở nhiều bộ).'}</p>
+ <section class="card ck"><h2 class="sl">1. Chọn danh sách từ</h2>${pills('Chọn bộ',SETS.map(x=>[x,setName(x)]),S.y)}${ckTable(S)}<p class="mut sm">${S.ids.size?`Đã chọn <b>${S.ids.size} danh sách, ${nW} từ</b>. <button class="link" id="clr">Bỏ chọn hết</button>`:'Bấm ô để chọn danh sách, bấm tên hàng để chọn cả hàng. Có thể chọn ở nhiều bộ.'}</p>
  <h2 class="sl">2. Số câu</h2><div class="pl" role="radiogroup" aria-label="Số câu">${[10,15,20].map(v=>`<button role="radio" data-n="${v}" aria-checked="${v==S.n}" ${nW&&v>nW?'disabled':''}>${v} câu</button>`).join('')}</div>
  <h2 class="sl">3. Dạng câu hỏi</h2><div class="pl" role="radiogroup" aria-label="Dạng câu hỏi">${[['mix','Trộn hai dạng'],['word','Cho từ, chọn nghĩa'],['rev','Cho nghĩa, chọn từ']].map(([v,t])=>`<button role="radio" data-k="${v}" aria-checked="${v==S.kind}">${t}</button>`).join('')}</div>
  <h2 class="sl">4. Thời gian mỗi câu</h2><div class="pl" role="radiogroup" aria-label="Thời gian mỗi câu">${[[10,'10 giây'],[20,'20 giây'],[30,'30 giây'],[0,'Không giới hạn']].map(([v,t])=>`<button role="radio" data-s="${v}" aria-checked="${v==S.sec}">${t}</button>`).join('')}</div>
@@ -88,6 +94,7 @@ function checkSetup(){const S=ckSet,ids=allLists(S.y),nW=[...S.ids].reduce((s,id
  const re=()=>{const k=scrollY;checkSetup();scrollTo(0,k)};
  app.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{S.y=b.dataset.p;re()});
  app.querySelectorAll('.ckb').forEach(b=>b.onclick=()=>{const id=b.dataset.id;S.ids.has(id)?S.ids.delete(id):S.ids.add(id);re();$(`.ckb[data-id="${id}"]`)?.focus({preventScroll:true})});
+ app.querySelectorAll('.ckr').forEach(b=>b.onclick=()=>{const L=b.dataset.row.split(' '),all=L.every(id=>S.ids.has(id));L.forEach(id=>all?S.ids.delete(id):S.ids.add(id));re();$(`.ckr[data-row="${b.dataset.row}"]`)?.focus({preventScroll:true})});
  if($('#clr'))$('#clr').onclick=()=>{S.ids.clear();re()};
  for(const [a,f] of [['n','n'],['k','kind'],['s','sec']])app.querySelectorAll(`[data-${a}]`).forEach(b=>b.onclick=()=>{S[f]=a=='k'?b.dataset[a]:+b.dataset[a];re()});
  const Q=()=>makeCheck([...S.ids],Math.min(S.n,nW),S.kind),title=()=>`Kiểm tra ${new Date().toLocaleDateString('vi-VN')}: ${[...S.ids].map(id=>listName(id,1)).join('; ')}`.slice(0,200);
