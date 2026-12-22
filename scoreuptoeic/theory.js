@@ -2,7 +2,7 @@
 const T=(head,rows)=>`<div class="scroll"><table><thead><tr>${head.map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
 const EX=(...a)=>`<ul class="ex">${a.map(([e,v])=>`<li>${e}<span>${v}</span></li>`).join('')}</ul>`;
 window.TOPICS=[
-{id:'tenses',sz:[15,20,10],sd:1,name:'Các thì trong tiếng Anh',short:'Tìm mốc thời gian, chọn đúng thì',
+{id:'tenses',sz:[15,20,10,10],sd:3,name:'Các thì trong tiếng Anh',short:'Tìm mốc thời gian, chọn đúng thì',
 html:`<h3>Các thì hay gặp trong Part 5</h3>${T(['Thì','Công thức','Dấu hiệu'],[
 ['Hiện tại đơn','S + V(s/es)','every day, usually, often'],
 ['Hiện tại tiếp diễn','am/is/are + V-ing','now, right now, at the moment'],
@@ -16,7 +16,7 @@ html:`<h3>Các thì hay gặp trong Part 5</h3>${T(['Thì','Công thức','Dấu
 <h3>Ví dụ</h3>${EX(['The manager <b>checks</b> the report every Monday.','Quản lý kiểm tra báo cáo mỗi thứ Hai.'],['She <b>has worked</b> here since 2020.','Cô ấy làm ở đây từ năm 2020.'],['By next month, we <b>will have opened</b> two stores.','Trước tháng tới, chúng tôi sẽ mở xong hai cửa hàng.'])}
 <h3>Bẫy thường gặp</h3><ul><li>Sau <b>when, after, as soon as, before</b> nói về tương lai: dùng hiện tại đơn, không dùng will.</li><li>Sau <b>recommend / request / insist / suggest that + S</b> (nghĩa yêu cầu, đề nghị): động từ để nguyên mẫu, kể cả với he/she/it.</li><li><b>since</b> + mốc thời gian, <b>for</b> + khoảng thời gian.</li></ul>`,
 tip:'Đọc câu, khoanh mốc thời gian trước, rồi mới nhìn 4 đáp án.'},
-{id:'passive',sz:[15,20],name:'Câu bị động',short:'Chủ ngữ làm hay bị tác động?',
+{id:'passive',sz:[15,20,10],name:'Câu bị động',short:'Chủ ngữ làm hay bị tác động?',
 html:`<h3>Công thức chung: be + V3</h3>${T(['Thì','Chủ động','Bị động'],[
 ['Hiện tại đơn','checks','is/are checked'],['Quá khứ đơn','checked','was/were checked'],['Tương lai','will check','will be checked'],['Tiếp diễn','is checking','is being checked'],['Hoàn thành','has checked','has been checked'],['Khuyết thiếu','must check','must be checked'],['Tương lai hoàn thành','will have checked','will have been checked']])}
 <h3>Ví dụ</h3>${EX(['The rooms <b>are cleaned</b> every day.','Các phòng được dọn mỗi ngày.'],['The contract <b>is being reviewed</b> now.','Hợp đồng đang được xem xét.'],['We <b>had</b> the sign <b>repaired</b>.','Chúng tôi thuê người sửa bảng hiệu.'])}
@@ -28,13 +28,13 @@ html:`<h3>Quy tắc cần nhớ</h3>${T(['Chủ ngữ','Động từ'],[
 <h3>Ví dụ</h3>${EX(['The manager of the two stores <b>is</b> here.','Người quản lý của hai cửa hàng đang ở đây.'],['A number of guests <b>have</b> arrived.','Nhiều khách đã đến.'],['The number of guests <b>has</b> increased.','Số lượng khách đã tăng.'])}
 <h3>Bẫy thường gặp</h3><ul><li>Cụm giới từ (of, in, from, with…) chen giữa chủ ngữ và động từ không quyết định cách chia.</li><li>“Every” dịch là “mọi” nhưng vẫn là số ít.</li></ul>`,
 tip:'Gạch bỏ mọi cụm giới từ và cụm giữa hai dấu phẩy, chủ ngữ thật sẽ hiện ra.'},
-{id:'wordforms',sz:[20,20,10,15],sd:1,name:'Từ loại',short:'Danh từ, động từ, tính từ, trạng từ',
+{id:'wordforms',sz:[20,20,10,15,10],sd:4,name:'Từ loại',short:'Danh từ, động từ, tính từ, trạng từ',
 html:`<h3>Vị trí và đuôi từ</h3>${T(['Từ loại','Đứng ở đâu','Đuôi hay gặp'],[
 ['Danh từ','sau a/an/the, sở hữu, tính từ; trước of','-tion, -ment, -ness, -ity, -ance'],['Tính từ','trước danh từ; sau be, seem, become, remain','-ful, -able, -ive, -ous, -al, -ent'],['Trạng từ','bổ nghĩa động từ, tính từ, phân từ, cả câu','-ly'],['Động từ','sau chủ ngữ, sau to, sau can/will','-ize, -ify, -en, -ate']])}
 <h3>Ví dụ</h3>${EX(['a <b>reliable</b> supplier','tính từ đứng trước danh từ'],['the <b>reliability</b> of the supplier','danh từ giữa the và of'],['The system works <b>reliably</b>.','trạng từ bổ nghĩa cho works'])}
 <h3>Bẫy thường gặp</h3><ul><li>Sau <b>seem, become, remain, look</b> là tính từ, không phải trạng từ.</li><li><b>make / keep / find + tân ngữ + tính từ</b>.</li><li>Không phải từ nào đuôi -ly cũng là trạng từ: friendly, costly, timely là tính từ.</li></ul>`,
 tip:'Dạng này thường làm được mà không cần dịch: chỉ cần nhìn từ đứng trước và sau chỗ trống.'},
-{id:'nouns',sz:[15,12],name:'Danh từ, mạo từ, lượng từ',short:'Đếm được hay không đếm được?',
+{id:'nouns',sz:[15,12,10],name:'Danh từ, mạo từ, lượng từ',short:'Đếm được hay không đếm được?',
 html:`<h3>Từ nào đi với danh từ nào</h3>${T(['Đi với','Từ dùng'],[
 ['N đếm được số ít','a/an, each, every, this, that'],['N đếm được số nhiều','many, several, few, a few, these, those, a number of'],['N không đếm được','much, little, a little, an amount of'],['Cả số nhiều và không đếm được','some, all, most, a lot of']])}
 <h3>Danh từ không đếm được hay ra</h3><p>information, equipment, furniture, advice, luggage, baggage, machinery, software, merchandise, research, feedback, stationery, paperwork.</p>
@@ -46,7 +46,7 @@ html:`<h3>Bảng đại từ</h3>${T(['Chủ ngữ','Tân ngữ','Sở hữu + N
 <h3>Ví dụ</h3>${EX(['Ms. Kim wrote the report <b>herself</b>.','Cô Kim tự viết báo cáo.'],['<b>Those who</b> arrive late must wait.','Những người đến trễ phải chờ.'],['Our prices are lower than <b>those of</b> other stores.','Giá của chúng tôi thấp hơn giá của các cửa hàng khác.'])}
 <h3>Bẫy thường gặp</h3><ul><li><b>by + phản thân</b> = một mình.</li><li><b>that of</b> thay N số ít, <b>those of</b> thay N số nhiều trong câu so sánh.</li><li>Anyone + cụm phân từ, nhưng Whoever + động từ đã chia.</li></ul>`,
 tip:'Có danh từ ngay sau chỗ trống thì chọn my, his, her, their.'},
-{id:'prepositions',sz:[20,20,10,12],sd:1,name:'Giới từ',short:'in, on, at, by, until và cụm cố định',
+{id:'prepositions',sz:[20,20,10,12,10],sd:4,name:'Giới từ',short:'in, on, at, by, until và cụm cố định',
 html:`<h3>Thời gian và nơi chốn</h3>${T(['Giới từ','Thời gian','Nơi chốn'],[['at','giờ: at 9 a.m., at noon','điểm: at the door'],['on','thứ, ngày: on Monday, on May 5','bề mặt, tầng: on the second floor'],['in','tháng, năm, mùa, buổi: in June','không gian, thành phố: in London'],['by','hạn chót: by Friday','cạnh: by the window'],['until','kéo dài đến: until 6 p.m.','–'],['during','+ danh từ: during the break','–']])}
 <h3>Cụm cố định hay ra</h3><p>responsible <b>for</b>, interested <b>in</b>, capable <b>of</b>, familiar <b>with</b>, in charge <b>of</b>, succeed <b>in</b>, apologize <b>for</b>, insist <b>on</b>, committed <b>to</b>, dedicated <b>to</b>, accustomed <b>to</b>, look forward <b>to</b>, object <b>to</b>.</p>
 <h3>Ví dụ</h3>${EX(['Please reply <b>by</b> Friday.','Trả lời muộn nhất là thứ Sáu.'],['The store is open <b>until</b> 9 p.m.','Cửa hàng mở đến 9 giờ tối.'])}
@@ -60,7 +60,7 @@ html:`<h3>Theo sau là gì?</h3>${T(['Nghĩa','+ S + V','+ danh từ / V-ing','T
 tip:'Bước 1: sau chỗ trống là mệnh đề hay danh từ? Bước 2: hai vế cùng chiều hay ngược chiều?'},
 {id:'modals',sz:[10,17],name:'Động từ khuyết thiếu',short:'must, have to, should, may, could',
 html:TOOLKIT.modals,tip:'Ngay sau modal là động từ nguyên mẫu. Thấy -s, -ed, -ing hoặc to ở đáp án thì loại trước (trừ have to, need to, ought to).'},
-{id:'relatives',sz:[15,12],name:'Mệnh đề quan hệ',short:'who, which, whose, where và dạng rút gọn',
+{id:'relatives',sz:[15,12,10],name:'Mệnh đề quan hệ',short:'who, which, whose, where và dạng rút gọn',
 html:`<h3>Chọn đại từ quan hệ</h3>${T(['Từ','Thay cho','Theo sau'],[['who','người','động từ'],['whom','người (tân ngữ)','S + V'],['which','vật','động từ hoặc S + V'],['that','người, vật','không dùng sau dấu phẩy và giới từ'],['whose','sở hữu','danh từ'],['where / when','nơi chốn / thời gian','mệnh đề đủ S + V + O'],['what','= the thing that','không có danh từ đứng trước']])}
 <h3>Rút gọn</h3>${EX(['employees who work here → employees <b>working</b> here','chủ động: dùng V-ing'],['the report which was sent → the report <b>sent</b>','bị động: dùng V3'])}
 <h3>Bẫy thường gặp</h3><ul><li>Chỗ trống + danh từ không có mạo từ: nghĩ đến <b>whose</b>.</li><li>where và which: mệnh đề sau đã đủ thành phần thì dùng where, còn thiếu thì dùng which.</li><li>Câu đã có động từ chính thì chỗ trống là dạng rút gọn.</li></ul>`,
@@ -72,7 +72,7 @@ html:`<h3>Bốn loại câu điều kiện</h3>${T(['Loại','Vế If','Vế ch�
 tip:'Chỉ cần xác định thì của một vế là suy ra vế còn lại.'},
 {id:'reported',sz:[10,17],name:'Câu tường thuật',short:'Lùi thì, đổi từ chỉ thời gian, if/whether',
 html:TOOLKIT.reported,tip:'Tìm động từ tường thuật (said, asked, announced). Nếu ở quá khứ, kiểm tra việc lùi thì trước.'},
-{id:'verbforms',sz:[15,20,10],sd:1,name:'V-ing, to V và V nguyên mẫu',short:'decide to do, finish doing, let do',
+{id:'verbforms',sz:[15,20,10,10],sd:3,name:'V-ing, to V và V nguyên mẫu',short:'decide to do, finish doing, let do',
 html:`<h3>Theo sau động từ nào</h3>${T(['Dạng','Dùng sau'],[['to V','decide, plan, agree, promise, offer, refuse, hope, expect'],['V-ing','finish, enjoy, avoid, postpone, suggest, consider, delay; mọi giới từ'],['tân ngữ + to V','ask, tell, allow, encourage, remind, require'],['tân ngữ + V','let, make, have'],['V nguyên mẫu','can, must, should, may, will']])}
 <h3>Ví dụ</h3>${EX(['They <b>agreed to sign</b> the contract.','Họ đồng ý ký hợp đồng.'],['We <b>look forward to meeting</b> you.','Chúng tôi mong được gặp bạn.'],['The manager <b>let us leave</b> early.','Quản lý cho chúng tôi về sớm.'])}
 <h3>Bẫy thường gặp</h3><ul><li>to là <b>giới từ</b> trong look forward to, be used to, be committed to, object to: theo sau là V-ing.</li><li>spend time, have difficulty, be busy + <b>V-ing</b>.</li><li>too … to V, … enough to V, It takes … to V.</li></ul>`,
@@ -85,7 +85,7 @@ tip:'Thấy than thì chọn so sánh hơn. Thấy as thì giữ nguyên tính t
 {id:'vocab1',sz:[20,15,15,15],sd:1,name:'Từ vựng: danh từ và động từ',short:'4 đáp án cùng từ loại, khác nghĩa',html:'',tip:''},
 {id:'vocab2',sz:[20,15,15,15],sd:1,name:'Từ vựng: tính từ và trạng từ',short:'Tìm dấu hiệu nghĩa trong câu',html:'',tip:''},
 {id:'nounclauses',sz:[10,17],rd:1,name:'Mệnh đề danh từ',short:'that, whether, what, whoever',html:'',tip:''},
-{id:'participles',sz:[15,20],rd:1,name:'Phân từ và câu rút gọn',short:'boring hay bored, Located in, If stored',html:'',tip:''},
+{id:'participles',sz:[15,20,10],rd:1,name:'Phân từ và câu rút gọn',short:'boring hay bored, Located in, If stored',html:'',tip:''},
 {id:'transitions',sz:[15,20],rd:1,name:'Từ nối trong đoạn văn (Part 6)',short:'however, therefore, instead và câu chèn',html:'',tip:''},
 {id:'mix',per:30,sets:4,sd:1,name:'Đề tổng hợp Part 5',short:'30 câu trộn đủ dạng, có bấm giờ',html:'',tip:''},
 {id:'part6',sz:[16],sd:1,name:'Điền đoạn văn Part 6',short:'4 đoạn mỗi bài, mỗi đoạn 4 câu như đề thật',html:'',tip:''},

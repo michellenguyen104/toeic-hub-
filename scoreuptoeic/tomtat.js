@@ -3,7 +3,7 @@
 // muc: sao của từng mục trong toolkit.js (theo thứ tự). them: các mục gom vào "Đọc thêm". nho: [dấu hiệu, chọn gì, ví dụ].
 // Trong dấu hiệu, dấu _ là chỗ trống.
 window.TOMTAT={
-wordforms:{sao:3,p5:8,p6:1.5,muc:{1:3,2:3,3:3,4:2,5:3,6:3},them:[0,7,8,9,10,11,12,13],nho:[
+wordforms:{sao:3,p5:8,p6:1.5,muc:{1:3,2:3,3:3,4:2,5:3,6:3,14:3,15:2},them:[0,7,8,9,10,11,12,13],nho:[
 ['a / the / our + _','danh từ','the <b>delivery</b>, our <b>assurance</b>'],
 ['a / the + _ + danh từ','tính từ','a <b>reliable</b> printer'],
 ['be, remain, become + _','tính từ','The plan is <b>effective</b>.'],
@@ -37,7 +37,7 @@ conjunctions:{sao:3,p5:4,p6:1,muc:{0:3,2:2,3:3,4:2,5:2,6:3,7:2,9:1},them:[1,8,10
 ['_ , + câu mới','trạng từ nối: however, therefore','…; <b>however</b>, it rained.'],
 ['A _ B cùng loại','and, but, or, rather than, as well as','by train <b>rather than</b> by bus'],
 ['có neither, either, both, not only','nor, or, and, but also','<b>neither</b> late <b>nor</b> early']]},
-prepositions:{sao:3,p5:2.5,p6:0.7,muc:{0:3,1:3,2:2,3:3},nho:[
+prepositions:{sao:3,p5:2.5,p6:0.7,muc:{0:3,1:3,2:2,3:3,4:3},nho:[
 ['hạn chót','by','Pay <b>by</b> Friday.'],
 ['kéo dài đến','until','open <b>until</b> 9 P.M.'],
 ['khoảng thời gian','for, within, over','<b>within</b> two days, <b>over</b> the next year'],
@@ -45,19 +45,19 @@ prepositions:{sao:3,p5:2.5,p6:0.7,muc:{0:3,1:3,2:2,3:3},nho:[
 ['giờ / ngày / tháng, năm','at / on / in','<b>at</b> noon, <b>on</b> May 5, <b>in</b> June'],
 ['tăng, giảm bao nhiêu','by','fell <b>by</b> 10 percent'],
 ['từ 3 trở lên / giữa 2','among / between','<b>among</b> the winners']]},
-tenses:{sao:3,p5:1.2,p6:1.3,muc:{0:3,1:3},nho:[
+tenses:{sao:3,p5:1.2,p6:1.3,muc:{0:3,1:3,2:3,3:2},nho:[
 ['last week, ago, yesterday','quá khứ đơn','We <b>opened</b> last week.'],
 ['since, for, over the past …','hiện tại hoàn thành','Sales <b>have risen</b> since May.'],
 ['next month, soon, tomorrow','tương lai','The store <b>will open</b> soon.'],
 ['every day, usually','hiện tại đơn','The bus <b>leaves</b> every hour.'],
 ['before / by the time + quá khứ','quá khứ hoàn thành','They <b>had left</b> before noon.'],
 ['Part 6: không có dấu hiệu trong câu','nhìn ngày tháng và các câu bên cạnh','Thư ngày 3/5 nói về ngày 10/5 → <b>will</b>']]},
-passive:{sao:2,p5:0.6,p6:0.4,muc:{0:2},nho:[
+passive:{sao:2,p5:0.6,p6:0.4,muc:{0:2,1:2,2:2},nho:[
 ['sau _ có tân ngữ','chủ động','They <b>repaired</b> the roof.'],
 ['sau _ không có tân ngữ, hoặc có by','bị động: be + V3','The roof <b>was repaired</b> by them.'],
 ['must, will, can + _','be + V3','must <b>be signed</b>'],
 ['is / are + _ (đang làm)','being + V3','is <b>being cleaned</b>']]},
-verbforms:{sao:3,p5:1,p6:0.4,muc:{1:3,0:2},them:[2],nho:[
+verbforms:{sao:3,p5:1,p6:0.4,muc:{1:3,0:2,3:2},them:[2],nho:[
 ['chỉ mục đích (để …)','to V','Call us <b>to reserve</b> a seat.'],
 ['want, plan, decide, agree, promise + _','to V','plan <b>to expand</b>'],
 ['allow, ask, encourage + người + _','to V','allow staff <b>to work</b> at home'],
@@ -76,12 +76,12 @@ pronouns:{sao:3,p5:1.7,p6:0.5,muc:{0:3,1:3,2:2,5:2,6:2,4:1,7:1},them:[3,8],nho:[
 ['by _ , hoặc S làm cho chính S','himself, themselves','by <b>themselves</b>'],
 ['_ who + động từ số ít / số nhiều','anyone / those','<b>Anyone</b> who wants, <b>Those</b> who want'],
 ['so sánh: … than _ of','that / those','prices lower than <b>those</b> of']]},
-nouns:{sao:2,p5:0.7,p6:0.2,muc:{1:2,2:2,0:1},them:[3,4,5,6,7,8,9,10,11,12],nho:[
+nouns:{sao:2,p5:0.7,p6:0.2,muc:{1:2,2:2,0:1,13:2},them:[3,4,5,6,7,8,9,10,11,12],nho:[
 ['_ + danh từ số ít','each, every, another','<b>each</b> room'],
 ['_ + danh từ số nhiều','many, several, various, few, both','<b>several</b> rooms'],
 ['_ + danh từ không đếm được','much, little','<b>much</b> information'],
 ['_ of the + số nhiều','some, most, all, none, each','<b>most</b> of the rooms']]},
-relatives:{sao:2,p5:0.4,p6:0.1,muc:{0:2},nho:[
+relatives:{sao:2,p5:0.4,p6:0.1,muc:{0:2,1:2},nho:[
 ['người + _ + động từ','who','workers <b>who</b> travel'],
 ['vật + _ + động từ','which, that','a hall <b>which</b> was built in 1950'],
 ['_ + danh từ + động từ','whose','a firm <b>whose</b> sales rose'],
@@ -91,7 +91,7 @@ comparisons:{sao:2,p5:0.4,p6:0.1,muc:{0:2},nho:[
 ['the / our / its + _ + trong một nhóm','-est, most','the <b>widest</b> selection in town'],
 ['as _ as','nguyên mẫu','as <b>quickly</b> as possible'],
 ['_ + so sánh hơn','much, even, far','<b>much</b> easier']]},
-participles:{sao:2,p5:0.7,p6:0.4,muc:{0:2,1:2,2:1,3:1},nho:[
+participles:{sao:2,p5:0.7,p6:0.4,muc:{0:2,1:2,2:1,3:1,4:2},nho:[
 ['_ + danh từ, danh từ bị tác động','V3','<b>limited</b> time, an <b>updated</b> list'],
 ['_ + danh từ, danh từ tự làm','V-ing','a <b>leading</b> maker, <b>growing</b> demand'],
 ['danh từ + _ , câu đã có động từ','V-ing (chủ động), V3 (bị động)','staff <b>working</b> here, items <b>ordered</b> online'],

@@ -6,13 +6,13 @@ const TAG=CONFIG.tagline||'Learn smart. Score higher.';
 // Bài có số câu khác nhau thì khai báo sz, ví dụ sz:[20,20,10] = 3 bài. Muốn thêm câu: thêm vào cuối level rồi thêm số vào cuối sz, không đổi số cũ.
 TOPICS.forEach(t=>{t.sz??=Array(t.sets||0).fill(t.per);t.sets=t.sz.length});
 const from=(t,s)=>t.sz.slice(0,s-1).reduce((a,b)=>a+b,0),spot=(t,i)=>{let s=1;while(s<t.sets&&i>=from(t,s+1))s++;return [s,i-from(t,s)+1]};
-TOPICS.forEach(t=>{if(t.sd)t.sd=t.sets}); // sd: bài cuối là bài sát đề
+TOPICS.forEach(t=>{if(t.sd===1)t.sd=t.sets}); // sd:1 = bài cuối là bài sát đề; sd:n = bài thứ n
 const QT=TOPICS.filter(t=>t.quiz!==false),TP=id=>TOPICS.find(t=>t.id==id)||{sets:0,sz:[]},nS=id=>TP(id).sets,ALL=QT.reduce((s,t)=>s+3*t.sets,0),upto=n=>[...Array(n).keys()].map(i=>i+1);
 // Kho câu hỏi được soạn lại vào lúc này: thống kê câu sai của các lượt làm trước đó không còn khớp câu mới
 const BANK='2026-12-16T10:08:04';
 const more=id=>Array.isArray(TOOLKIT[id])?TOOLKIT[id]:[];
 let user=null,cache={},mine=[],quiz=null,run=0,after='';
-const load=async t=>cache[t]??=await fetch(`questions/${t}.json?v=10`).then(r=>{if(!r.ok)throw Error('Không tải được câu hỏi. Bạn thử tải lại trang.');return r.json()});
+const load=async t=>cache[t]??=await fetch(`questions/${t}.json?v=11`).then(r=>{if(!r.ok)throw Error('Không tải được câu hỏi. Bạn thử tải lại trang.');return r.json()});
 const key=a=>`${a.topic}-${a.level}-${a.set_no}`;
 const group=L=>{const m={};for(const a of L)(m[key(a)]??=[]).push(a);return m};
 const best=L=>Math.max(...L.map(pct)),avg=L=>Math.round(L.reduce((s,a)=>s+pct(a),0)/L.length);
