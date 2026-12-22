@@ -4,20 +4,23 @@
 // ---------- Trò chơi cho học viên ----------
 // Ba cấp: mỗi cấp đổi số mạng, số đáp án, thời gian, tốc độ rơi, số cặp thẻ, số bóng bay, số gợi ý
 const GLV={
- 1:{n:'Cấp 1',t:'Khởi động',d:'5 mạng, 3 đáp án, nhiều gợi ý, không vội',lives:5,opt:3,sec:20,hint:3,fall:10,gap:0,mem:6,memT:0,pairs:4,tries:7,speed:90,q:10,type:0},
- 2:{n:'Cấp 2',t:'Tăng tốc',d:'3 mạng, 4 đáp án, có đồng hồ, từ rơi nhanh hơn',lives:3,opt:4,sec:12,hint:2,fall:7,gap:3600,mem:8,memT:150,pairs:6,tries:5,speed:60,q:12,type:0},
- 3:{n:'Cấp 3',t:'Thử thách',d:'2 mạng, phải gõ từ, ít gợi ý, rất nhanh',lives:2,opt:4,sec:9,hint:1,fall:5,gap:2600,mem:10,memT:120,pairs:8,tries:4,speed:45,q:15,type:1}};
+ 1:{n:'Cấp 1',t:'Khởi động',d:'5 mạng, 3 đáp án, không vội',lives:5,opt:3,sec:20,hint:3,pairs:4,speed:90,q:10,fall3:12,race:7.5,rise:11},
+ 2:{n:'Cấp 2',t:'Tăng tốc',d:'3 mạng, 4 đáp án, có đồng hồ, nhanh hơn',lives:3,opt:4,sec:12,hint:2,pairs:6,speed:60,q:12,fall3:8.5,race:5.5,rise:8},
+ 3:{n:'Cấp 3',t:'Thử thách',d:'2 mạng, 4 đáp án dễ nhầm, rất nhanh',lives:2,opt:4,sec:9,hint:1,pairs:8,speed:45,q:15,fall3:6,race:4,rise:6}};
 const GAMES=[
- ['rain','Từ bay tới','Bắn hạ từ đang bay tới trước khi nó chạm vào bạn','Phản xạ','gk1'],
- ['tower','Leo tháp','Trả lời đúng để lên đỉnh, có quyền trợ giúp','Hiểu nghĩa','gk2'],
- ['balloon','Cứu bóng bay','Đoán chữ trước khi bóng bay vỡ hết','Chính tả','gk3'],
+ ['ship','Phi thuyền 3D','Bắn hạ thiên thạch mang nghĩa đúng','Phản xạ','gk1'],
+ ['race','Đua xe 3D','Lái xe vào cổng có nghĩa đúng','Phản xạ','gk9'],
+ ['pop','Bóng bay 3D','Bấm quả bóng có từ đúng trước khi nó bay mất','Hiểu nghĩa','gk3'],
+ ['tower','Leo tháp','Trả lời đúng để xây tháp, có quyền trợ giúp','Hiểu nghĩa','gk2'],
  ['match','Nối nhanh','Nối từ với nghĩa trong từng lượt','Phản xạ','gk5'],
- ['cloze','Điền vào câu','Chọn hoặc gõ từ cho chỗ trống','Ngữ cảnh','gk6'],
- ['listen','Nghe và chọn','Nghe phát âm, chọn hoặc gõ đúng từ','Nghe','gk7'],
- ['scramble','Xếp chữ','Sắp chữ cái thành từ đúng','Chính tả','gk8'],
- ['speed','Đua tốc độ','Trả lời liên tục, chuỗi đúng nhân điểm','Phản xạ','gk9']];
+ ['cloze','Điền vào câu','Chọn từ cho chỗ trống trong câu','Ngữ cảnh','gk6'],
+ ['listen','Nghe và chọn','Nghe phát âm, chọn đúng từ','Nghe','gk7'],
+ ['speed','Đua tốc độ','Trả lời liên tục, chuỗi đúng nhân điểm','Phản xạ','gk4']];
 // Hình nhỏ cho từng trò (SVG tự vẽ)
 const GICO={
+ ship:'<path d="M12 2c3 3 4 7 4 11l3 3v3l-4-2-1 3h-4l-1-3-4 2v-3l3-3c0-4 1-8 4-11Z"/><circle cx="12" cy="9" r="1.6"/>',
+ race:'<path d="M5 16l1.5-5h11L19 16M4 16h16v3H4zM8 11l1.5-3h5L16 11"/><circle cx="7.5" cy="19" r="1.5"/><circle cx="16.5" cy="19" r="1.5"/>',
+ pop:'<ellipse cx="9" cy="8" rx="4" ry="5"/><ellipse cx="16" cy="10" rx="3.5" ry="4.3"/><path d="M9 13c0 4-1 6 1 9M16 14.3c0 3 1 5-1 7.7"/>',
  rain:'<path d="M12 4c-3 4-5 6.5-5 9a5 5 0 0 0 10 0c0-2.5-2-5-5-9Z"/><path d="M5 3v3M19 5v3M4 17v2M20 15v2"/>',
  tower:'<path d="M6 21h12M8 21V9h8v12M10 9V5h4v4M12 2v3M11 13h2M11 17h2"/>',
  balloon:'<ellipse cx="12" cy="9" rx="5.5" ry="6.5"/><path d="M12 15.5l-1 1.5h2zM12 17c0 2-2 2.5-1 5"/>',
@@ -123,25 +126,138 @@ function typeQ(P,w,{prompt,sec,hint},done){const G=P.G;let used=0;
 function seq(P,W,ask){P.total=W.length;let i=0;const next=()=>{if(!P.alive())return;if(i>=W.length)return gameEnd(P,false);const w=W[i++];P.n=i-1;ask(w,()=>{P.n=i;next()})};next()}
 const posTxt=w=>abOf(DICT.w[w][0]);
 
+// ---- Đồ họa 3D: three.js (giấy phép MIT), file three.min.js chỉ tải khi mở trò 3D ----
+let T3=null;
+const load3=async()=>T3||(T3=await import('./three.min.js'));
+const gl3=()=>{try{const c=document.createElement('canvas');return !!(c.getContext('webgl2')||c.getContext('webgl'))}catch{return false}};
+// Chữ vẽ lên ảnh để gắn vào cảnh 3D, tự xuống dòng khi dài
+function tex(text,{bg='rgba(255,255,255,.94)',fg='#10313a',size=44,pad=22,r=24}={}){const c=document.createElement('canvas'),x=c.getContext('2d'),f=`700 ${size}px "Plus Jakarta Sans",system-ui,sans-serif`;x.font=f;
+ const lines=[];let cur='';for(const w of String(text).split(' ')){const t=cur?cur+' '+w:w;if(x.measureText(t).width>520&&cur){lines.push(cur);cur=w}else cur=t}lines.push(cur);
+ c.width=Math.ceil(Math.max(...lines.map(l=>x.measureText(l).width))+pad*2);c.height=Math.ceil(lines.length*size*1.25+pad*2);x.font=f;
+ x.fillStyle=bg;x.beginPath();x.roundRect(0,0,c.width,c.height,r);x.fill();x.fillStyle=fg;x.textAlign='center';x.textBaseline='middle';lines.forEach((l,i)=>x.fillText(l,c.width/2,pad+size*1.25*(i+.5)));
+ const t=new T3.CanvasTexture(c);t.colorSpace=T3.SRGBColorSpace;t.anisotropy=4;return {t,a:c.width/c.height,n:lines.length}}
+function label(text,o={},h=.9){const {t,a,n}=tex(text,o),s=new T3.Sprite(new T3.SpriteMaterial({map:t,transparent:true,depthWrite:false}));const y=h*(n>1?n*.8:1);s.scale.set(y*a,y,1);return s}
+// Khung chung: tạo cảnh, máy quay, vòng lặp vẽ, dọn dẹp khi rời trò
+async function stage3(P,html,setup){
+ if(!gl3()){app.innerHTML=P.top+'<section class="card"><p>Máy này chưa chạy được đồ họa 3D. Bạn chọn trò khác nhé.</p></section>';P.bind();return}
+ app.innerHTML=`${P.top}<div class="quiz g3w"><div class="card gq">${P.hud()}<p class="g3q" id="g3q" aria-live="polite"></p><div class="g3" id="g3"><p class="g3l">Đang tải đồ họa 3D…</p></div>${html}</div></div>`;P.bind();
+ try{await load3()}catch{const b=$('#g3');if(b)b.innerHTML='<p class="g3l">Không tải được đồ họa 3D. Bạn kiểm tra mạng rồi thử lại nhé.</p>';return}
+ if(!P.alive())return;
+ const box=$('#g3');box.innerHTML='';const R=new T3.WebGLRenderer({antialias:true});R.setPixelRatio(Math.min(2,devicePixelRatio));R.outputColorSpace=T3.SRGBColorSpace;R.domElement.setAttribute('aria-hidden','true');box.append(R.domElement);
+ const S=new T3.Scene(),C=new T3.PerspectiveCamera(60,1,.1,500);
+ const fit=()=>{const w=box.clientWidth,h=box.clientHeight;if(!w||!h)return;R.setSize(w,h);C.aspect=w/h;C.updateProjectionMatrix()};fit();const ro=new ResizeObserver(fit);ro.observe(box);
+ const ray=new T3.Raycaster(),m=new T3.Vector2();
+ const G3={S,C,R,box,fx:[],pick(e,objs){const r=R.domElement.getBoundingClientRect();m.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);ray.setFromCamera(m,C);return ray.intersectObjects(objs,true)[0]},shake:0};
+ const keys=[];G3.key=f=>{const h=e=>{if(!P.alive())return removeEventListener('keydown',h);if(e.target.closest?.('input,textarea'))return;f(e)};addEventListener('keydown',h);keys.push(h)};
+ const tick=setup(G3);let last=performance.now();const base=C.position.clone();
+ const loop=now=>{if(!P.alive()){ro.disconnect();keys.forEach(h=>removeEventListener('keydown',h));S.traverse(o=>{o.geometry?.dispose();[].concat(o.material||[]).forEach(mt=>{mt.map?.dispose();mt.dispose()})});R.dispose();return}
+  const dt=Math.min(.05,(now-last)/1000);last=now;
+  for(const f of [...G3.fx]){f.life+=dt;const p=f.pt.geometry.attributes.position;for(let i=0;i<p.count;i++){const v=f.v[i];v.y-=9*dt;p.setXYZ(i,p.getX(i)+v.x*dt,p.getY(i)+v.y*dt,p.getZ(i)+v.z*dt)}p.needsUpdate=true;f.pt.material.opacity=Math.max(0,1-f.life/.9);if(f.life>.9){S.remove(f.pt);f.pt.geometry.dispose();f.pt.material.dispose();G3.fx.splice(G3.fx.indexOf(f),1)}}
+  tick(dt,now);if(G3.shake>0&&!calm()){G3.shake-=dt;C.position.x+=(Math.random()-.5)*.25;C.position.y+=(Math.random()-.5)*.25}
+  R.render(S,C);requestAnimationFrame(loop)};requestAnimationFrame(loop)}
+// Nổ mảnh
+function boom3(G3,pos,color,n=40){const g=new T3.BufferGeometry(),p=new Float32Array(n*3),v=[];for(let i=0;i<n;i++){p.set([pos.x,pos.y,pos.z],i*3);v.push(new T3.Vector3(Math.random()-.5,Math.random()-.2,Math.random()-.5).normalize().multiplyScalar(4+Math.random()*7))}
+ g.setAttribute('position',new T3.BufferAttribute(p,3));const pt=new T3.Points(g,new T3.PointsMaterial({color,size:.45,transparent:true}));G3.S.add(pt);G3.fx.push({pt,v,life:0})}
+// Nút trả lời bên dưới khung 3D (bấm được, đọc được bằng trình đọc màn hình)
+const g3btns=(O,txt,en)=>O.map((x,k)=>`<button class="opt" data-k="${k}"><span class="o">${k+1}</span><span ${en?'lang="en"':''}>${esc(txt?txt(x):x)}</span></button>`).join('');
+
 const GAME={
-// 1. Mưa từ: từ rơi xuống, chọn nghĩa đúng (cấp 3: thấy nghĩa, gõ từ)
-rain(P,G,L){const W=mixUp(G.words).slice(0,L.q+5);P.total=W.length;let qi=0,drops=[],last=0,done=0;const Z0=-1800,Z1=160;
- app.innerHTML=`${P.top}<div class="quiz"><div class="card gq">${P.hud()}<div class="r3" id="rn" aria-live="polite"><div class="r3sky"></div><div class="r3fl"></div><div class="r3sp" id="sp3"></div></div><div id="rc"></div></div></div>`;P.bind();
- const area=$('#rn'),sp=$('#sp3');
- const spawn=()=>{if(qi>=W.length)return;const w=W[qi++],el=document.createElement('div');el.className='d3';el.innerHTML=L.type?esc(G.mean(w)):`<span lang="en">${esc(w)}</span>`;sp.append(el);
-  drops.push({w,el,t0:performance.now(),x:(Math.random()*2-1)*Math.min(240,area.clientWidth*.3),y:-30+Math.random()*70,h:Math.floor(Math.random()*5)});el.classList.add('h'+drops.at(-1).h);last=performance.now();ctl()};
- const target=()=>drops[0];
- const ctl=()=>{const d=target(),c=$('#rc');if(!c)return;if(!d){c.innerHTML='';return}
-  if(L.type){if(!$('#rf')){c.innerHTML=`<form id="rf" class="tyf"><label class="vh" for="ry">Gõ từ tiếng Anh</label><input id="ry" autocomplete="off" autocapitalize="off" spellcheck="false" lang="en" placeholder="Gõ từ tiếng Anh của nghĩa đang bay tới"><button class="pri">Bắn</button></form>`;
-    $('#rf').onsubmit=e=>{e.preventDefault();const v=gnorm($('#ry').value),j=drops.findIndex(d=>gnorm(d.w)==v);$('#ry').value='';if(j<0){P.combo=0;sfx('no');$('#ry').classList.add('shk');setTimeout(()=>$('#ry')?.classList.remove('shk'),400);P.upd();return}const d=drops.splice(j,1)[0];boom(d,true)};$('#ry').focus()}return}
-  if(c.dataset.w==d.w)return;c.dataset.w=d.w;const O=mixUp([d.w,...decoys(d.w,L.opt-1)]);
-  c.innerHTML=`<p class="mut sm" style="margin:12px 0 8px">Bắn trúng <b lang="en">${esc(d.w)}</b> bằng nghĩa đúng:</p><div class="ch rch">${O.map(x=>`<button class="opt" data-w="${esc(x)}">${esc(G.mean(x))}</button>`).join('')}</div>`;
-  c.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{const d=target();if(!d)return;if(b.dataset.w==d.w){drops.shift();boom(d,true,b)}else{b.classList.add('no');b.disabled=true;P.combo=0;sfx('no');P.bad.push(d.w);P.upd()}})};
- const boom=(d,ok)=>{d.el.classList.add(ok?'hitd':'lost');setTimeout(()=>d.el.remove(),500);if(ok)burst(sp,d);done++;P.n=done;if(ok)P.hit(d.w,d.el,Math.round((1-(performance.now()-d.t0)/(L.fall*1000))*10));else{area.classList.remove('hurt');void area.offsetWidth;area.classList.add('hurt');if(!P.miss(d.w,null))return}
-  const c=$('#rc');if(c)c.dataset.w='';if(!L.gap||!drops.length)spawn();ctl();if(done>=W.length)P.later(()=>gameEnd(P,false),600)};
- spawn();
- (function loop(now){if(!P.alive())return;for(const d of [...drops]){const k=(now-d.t0)/(L.fall*1000),z=Z0+(Z1-Z0)*k;d.z=z;d.el.style.transform=`translate(-50%,-50%) translate3d(${d.x}px,${d.y+k*60}px,${z}px)`;d.el.style.zIndex=Math.round(z+2000);d.el.classList.toggle('tg',d==drops[0]);if(k>=1){drops.splice(drops.indexOf(d),1);boom(d,false);if(!P.alive())return}}
-  if(L.gap&&now-last>L.gap&&qi<W.length)spawn();requestAnimationFrame(loop)})(performance.now())},
+// 1. Phi thuyền 3D: thiên thạch mang nghĩa bay tới, bắn trúng thiên thạch có nghĩa đúng
+ship(P,G,L){const W=mixUp(G.words).slice(0,L.q);P.total=W.length;
+ stage3(P,`<div class="ch g3c" id="g3c"></div>`,G3=>{const {S,C}=G3;S.background=new T3.Color('#060a20');S.fog=new T3.Fog('#060a20',45,120);
+  C.position.set(0,2.4,9);C.lookAt(0,1.2,-20);
+  S.add(new T3.AmbientLight('#8fa0ff',1.1));const sun=new T3.DirectionalLight('#ffffff',2.4);sun.position.set(6,9,7);S.add(sun);const rim=new T3.PointLight('#29d3e6',30,40);rim.position.set(-6,3,0);S.add(rim);
+  const sg=new T3.BufferGeometry(),sp=new Float32Array(1800*3);for(let i=0;i<1800;i++)sp.set([(Math.random()-.5)*180,(Math.random()-.5)*100,-Math.random()*220+10],i*3);sg.setAttribute('position',new T3.BufferAttribute(sp,3));const stars=new T3.Points(sg,new T3.PointsMaterial({color:'#ffffff',size:.28}));S.add(stars);
+  const planet=new T3.Mesh(new T3.SphereGeometry(14,32,24),new T3.MeshStandardMaterial({color:'#6a4fc0',roughness:.8}));planet.position.set(-38,14,-140);S.add(planet);
+  const ring=new T3.Mesh(new T3.TorusGeometry(21,1.2,8,64),new T3.MeshStandardMaterial({color:'#f2b33d',roughness:.6}));ring.position.copy(planet.position);ring.rotation.x=1.2;S.add(ring);
+  const ship=new T3.Group(),hm=new T3.MeshStandardMaterial({color:'#e8eef4',metalness:.55,roughness:.3}),am=new T3.MeshStandardMaterial({color:'#0d9fb3',metalness:.4,roughness:.35});
+  const body=new T3.Mesh(new T3.ConeGeometry(.6,2.6,18),hm);body.rotation.x=-Math.PI/2;ship.add(body);
+  const wing=new T3.Mesh(new T3.BoxGeometry(3.4,.14,1),am);wing.position.z=.55;ship.add(wing);
+  const fin=new T3.Mesh(new T3.BoxGeometry(.12,.8,.8),am);fin.position.set(0,.45,.9);ship.add(fin);
+  const cab=new T3.Mesh(new T3.SphereGeometry(.38,16,12),new T3.MeshStandardMaterial({color:'#7fe3ff',metalness:.2,roughness:.1,emissive:'#0b5566'}));cab.position.set(0,.28,-.2);cab.scale.z=1.6;ship.add(cab);
+  const flame=new T3.Mesh(new T3.ConeGeometry(.32,1.2,12),new T3.MeshBasicMaterial({color:'#ffb347'}));flame.rotation.x=Math.PI/2;flame.position.z=1.9;ship.add(flame);
+  ship.scale.setScalar(.7);ship.position.set(0,-.6,3);S.add(ship);
+  const cols=['#9a7b62','#7b8a99','#9a6578','#62947f'];let rocks=[],lasers=[],i=-1,busy=false,aim=0;const D=58,spd=D/L.fall3;
+  const round=()=>{rocks.forEach(r=>S.remove(r.g));rocks=[];busy=false;i++;P.n=i;P.upd();if(i>=W.length){P.later(()=>gameEnd(P,false),500);return}
+   const w=W[i],O=mixUp([w,...decoys(w,L.opt-1)]),n=O.length;$('#g3q').innerHTML=`Bắn thiên thạch mang nghĩa của <b lang="en">${esc(w)}</b> <button class="sayb" id="say" aria-label="Nghe từ">${ic('sound')}</button>`;$('#say').onclick=()=>speak(w,'en-US');
+   O.forEach((x,k)=>{const g=new T3.Group(),geo=new T3.IcosahedronGeometry(1.25,1),pa=geo.attributes.position;for(let j=0;j<pa.count;j++){const f=.82+Math.random()*.3;pa.setXYZ(j,pa.getX(j)*f,pa.getY(j)*f,pa.getZ(j)*f)}geo.computeVertexNormals();
+    const rock=new T3.Mesh(geo,new T3.MeshStandardMaterial({color:cols[k%4],roughness:.95,flatShading:true}));g.add(rock);const lb=label(`${k+1}. ${G.mean(x)}`,{size:40},1.5);lb.position.y=2.5;g.add(lb);
+    g.position.set((k-(n-1)/2)*Math.min(4.4,15/n),.6+(k%2)*1.4,-D-Math.random()*4);S.add(g);rocks.push({g,rock,x,k,spin:new T3.Vector3(Math.random()*1.6,Math.random()*1.6,0)})});
+   $('#g3c').innerHTML=g3btns(O,x=>G.mean(x));$('#g3c').querySelectorAll('.opt').forEach(b=>b.onclick=()=>fire(+b.dataset.k))};
+  const fire=k=>{if(busy)return;const r=rocks.find(r=>r.k==k&&!r.dead);if(!r)return;const w=W[i],ok=r.x==w,p=r.g.position.clone(),b=$(`#g3c [data-k="${k}"]`);aim=Math.max(-3,Math.min(3,p.x*.5));
+   const ln=new T3.Mesh(new T3.CylinderGeometry(.06,.06,1,6),new T3.MeshBasicMaterial({color:ok?'#7dffb2':'#ff6b7d'}));const a=ship.position.clone(),mid=a.clone().add(p).multiplyScalar(.5);ln.position.copy(mid);ln.scale.y=a.distanceTo(p);ln.lookAt(p);ln.rotateX(Math.PI/2);S.add(ln);lasers.push({ln,life:0});
+   r.dead=true;S.remove(r.g);boom3(G3,p,ok?'#ffd36b':'#ff6b7d');if(b){b.disabled=true;b.classList.add(ok?'ok':'no')}sfx(ok?'ok':'no');
+   if(ok){busy=true;P.hit(w,b,Math.round(-p.z/8));$('#g3c').querySelectorAll('.opt').forEach(x=>x.disabled=true);P.later(round,700)}else P.miss(w,null)};
+  G3.R.domElement.onpointerdown=e=>{const h=G3.pick(e,rocks.filter(r=>!r.dead).map(r=>r.g));if(h){let o=h.object;while(o.parent&&!rocks.some(r=>r.g==o))o=o.parent;const r=rocks.find(r=>r.g==o);if(r)fire(r.k)}};
+  G3.key(e=>{const n=+e.key;if(n>=1&&n<=rocks.length)fire(n-1)});
+  round();
+  return (dt,now)=>{const sp=stars.geometry.attributes.position;for(let j=0;j<sp.count;j++){let z=sp.getZ(j)+dt*30;if(z>12)z-=230;sp.setZ(j,z)}sp.needsUpdate=true;planet.rotation.y+=dt*.05;
+   flame.scale.set(1,.8+Math.random()*.5,1);ship.position.x+=(aim-ship.position.x)*Math.min(1,dt*5);ship.rotation.z=(ship.position.x-aim)*.25;ship.position.y=-.6+Math.sin(now/500)*.15;
+   for(const l of [...lasers]){l.life+=dt;l.ln.material.opacity=1-l.life/.25;l.ln.material.transparent=true;if(l.life>.25){S.remove(l.ln);lasers.splice(lasers.indexOf(l),1)}}
+   for(const r of rocks){if(r.dead)continue;r.g.position.z+=spd*dt;r.rock.rotation.x+=r.spin.x*dt;r.rock.rotation.y+=r.spin.y*dt;
+    if(r.g.position.z>1&&r.x==W[i]&&!busy){busy=true;G3.shake=.4;boom3(G3,ship.position,'#ff8a5b');rocks.forEach(q=>q.dead=true);rocks.forEach(q=>S.remove(q.g));$('#g3c').querySelectorAll('.opt').forEach(x=>{x.disabled=true;if(x.querySelector('span:last-child').textContent==G.mean(W[i]))x.classList.add('ok')});if(P.miss(W[i],null))P.later(round,1300)}}}})},
+// 2. Đua xe 3D: lái vào cổng có nghĩa đúng
+race(P,G,L){const W=mixUp(G.words).slice(0,L.q);P.total=W.length;
+ stage3(P,`<div class="ch g3c g3lane" id="g3c"></div><p class="mut sm g3tip">Đổi làn bằng phím ← → hoặc bấm nút làn bên dưới.</p>`,G3=>{const {S,C}=G3;S.background=new T3.Color('#9fd6ee');S.fog=new T3.Fog('#bfe3f0',60,170);
+  S.add(new T3.HemisphereLight('#ffffff','#5b8f4a',1.6));const sun=new T3.DirectionalLight('#fff6e0',2);sun.position.set(-10,20,8);S.add(sun);
+  const n=L.opt,LW=3.8,RW=n*LW+1.6;
+  const grass=new T3.Mesh(new T3.PlaneGeometry(300,400),new T3.MeshStandardMaterial({color:'#6fbf5c'}));grass.rotation.x=-Math.PI/2;grass.position.z=-150;S.add(grass);
+  const road=new T3.Mesh(new T3.PlaneGeometry(RW,400),new T3.MeshStandardMaterial({color:'#3d4650',roughness:.9}));road.rotation.x=-Math.PI/2;road.position.set(0,.01,-150);S.add(road);
+  const dm=new T3.MeshBasicMaterial({color:'#ffffff'}),dashes=[];for(let l=1;l<n;l++)for(let z=0;z<30;z++){const d=new T3.Mesh(new T3.BoxGeometry(.18,.02,2.2),dm);d.position.set(-RW/2+.8+l*LW,.03,10-z*7);S.add(d);dashes.push(d)}
+  const edge=new T3.MeshStandardMaterial({color:'#e0505f'}),eb=[];for(const s of [-1,1])for(let z=0;z<60;z++){const b=new T3.Mesh(new T3.BoxGeometry(.35,.25,1.6),z%2?edge:new T3.MeshStandardMaterial({color:'#ffffff'}));b.position.set(s*(RW/2+.2),.12,10-z*3.5);S.add(b);eb.push(b)}
+  const trees=[],tm=new T3.MeshStandardMaterial({color:'#2f8a4a',flatShading:true}),trm=new T3.MeshStandardMaterial({color:'#7a5232'});
+  for(let z=0;z<26;z++)for(const s of [-1,1]){const t=new T3.Group(),c=new T3.Mesh(new T3.ConeGeometry(1.4,3.6,7),tm);c.position.y=3;t.add(c);const tr=new T3.Mesh(new T3.CylinderGeometry(.25,.3,1.4,6),trm);tr.position.y=.7;t.add(tr);t.position.set(s*(RW/2+3+Math.random()*7),0,10-z*8-Math.random()*4);S.add(t);trees.push(t)}
+  const car=new T3.Group(),cm=new T3.MeshStandardMaterial({color:'#e0505f',metalness:.4,roughness:.35});const cb=new T3.Mesh(new T3.BoxGeometry(1.8,.6,3.2),cm);cb.position.y=.6;car.add(cb);
+  const top=new T3.Mesh(new T3.BoxGeometry(1.4,.5,1.6),new T3.MeshStandardMaterial({color:'#9fdcff',metalness:.2,roughness:.1}));top.position.set(0,1.12,.2);car.add(top);
+  const wm=new T3.MeshStandardMaterial({color:'#1d232a'});for(const [x,z] of [[-.95,-1],[.95,-1],[-.95,1.05],[.95,1.05]]){const wh=new T3.Mesh(new T3.CylinderGeometry(.38,.38,.32,16),wm);wh.rotation.z=Math.PI/2;wh.position.set(x,.38,z);car.add(wh)}
+  car.position.set(0,0,3);S.add(car);
+  const laneX=k=>-RW/2+.8+LW*(k+.5);let lane=Math.floor(n/2),gate=null,i=-1,v=90/L.race,boost=0;
+  C.position.set(0,4.2,10.5);C.lookAt(0,1,-12);
+  const setLane=k=>{lane=Math.max(0,Math.min(n-1,k));$('#g3c').querySelectorAll('.opt').forEach((b,j)=>b.classList.toggle('on',j==lane));sfx('tick')};
+  const round=()=>{if(gate){gate.parts.forEach(o=>S.remove(o))}gate=null;i++;P.n=i;P.upd();if(i>=W.length){P.later(()=>gameEnd(P,false),500);return}
+   const w=W[i],O=mixUp([w,...decoys(w,n-1)]);$('#g3q').innerHTML=`Lái vào cổng có nghĩa của <b lang="en">${esc(w)}</b> <button class="sayb" id="say" aria-label="Nghe từ">${ic('sound')}</button>`;$('#say').onclick=()=>speak(w,'en-US');
+   const parts=[],z0=-95,pm=new T3.MeshStandardMaterial({color:'#f2b33d'});
+   O.forEach((x,k)=>{const {t,a,n:nl}=tex(G.mean(x),{size:46,bg:'#ffffff',r:12}),h=nl>1?1.9:1.3,pw=Math.min(LW-.3,h*a),pl=new T3.Mesh(new T3.PlaneGeometry(pw,Math.min(h,pw/a)),new T3.MeshBasicMaterial({map:t}));pl.position.set(laneX(k),3.1,z0);S.add(pl);parts.push(pl)});
+   for(let k=0;k<=n;k++){const post=new T3.Mesh(new T3.BoxGeometry(.3,4.2,.3),pm);post.position.set(-RW/2+.8+LW*k,2.1,z0-.1);S.add(post);parts.push(post)}
+   const beam=new T3.Mesh(new T3.BoxGeometry(n*LW+.3,.35,.35),pm);beam.position.set(laneX((n-1)/2),4.2,z0-.1);S.add(beam);parts.push(beam);
+   gate={parts,O,w,z:z0};$('#g3c').innerHTML=g3btns(O,x=>G.mean(x));$('#g3c').querySelectorAll('.opt').forEach(b=>b.onclick=()=>setLane(+b.dataset.k));setLane(lane)};
+  G3.key(e=>{if(e.key=='ArrowLeft'||e.key=='a'){e.preventDefault();setLane(lane-1)}else if(e.key=='ArrowRight'||e.key=='d'){e.preventDefault();setLane(lane+1)}else{const k=+e.key;if(k>=1&&k<=n)setLane(k-1)}});
+  let sx=null;G3.R.domElement.onpointerdown=e=>{sx=e.clientX};G3.R.domElement.onpointerup=e=>{if(sx==null)return;const d=e.clientX-sx;if(Math.abs(d)>30)setLane(lane+(d>0?1:-1));else{const r=G3.R.domElement.getBoundingClientRect();setLane(lane+(e.clientX-r.left<r.width/2?-1:1))}sx=null};
+  round();
+  return (dt,now)=>{const sp=(v+boost)*dt;boost=Math.max(0,boost-dt*12);
+   for(const d of dashes){d.position.z+=sp;if(d.position.z>12)d.position.z-=210}for(const b of eb){b.position.z+=sp;if(b.position.z>12)b.position.z-=210}for(const t of trees){t.position.z+=sp;if(t.position.z>14)t.position.z-=208}
+   const tx=laneX(lane);car.position.x+=(tx-car.position.x)*Math.min(1,dt*9);car.rotation.y=(car.position.x-tx)*.12;car.position.y=Math.abs(Math.sin(now/90))*.04;
+   C.position.x+=(car.position.x*.6-C.position.x)*Math.min(1,dt*3);
+   if(gate&&!gate.done){gate.z+=sp;gate.parts.forEach(o=>o.position.z+=sp);
+    if(gate.z>=car.position.z-1.4){gate.done=true;const k=Math.round((car.position.x+RW/2-.8)/LW-.5),ok=gate.O[k]==gate.w,b=$(`#g3c [data-k="${k}"]`);
+     $('#g3c').querySelectorAll('.opt').forEach((x,j)=>{x.disabled=true;if(gate.O[j]==gate.w)x.classList.add('ok');else if(j==k)x.classList.add('no')});
+     boom3(G3,new T3.Vector3(laneX(k),2.5,car.position.z-2),ok?'#ffd36b':'#ff6b7d');
+     if(ok){boost=40;P.hit(gate.w,b,Math.round(v/3));P.later(round,700)}else{G3.shake=.5;if(P.miss(gate.w,null))P.later(round,1300)}}}
+   if(gate&&gate.done)gate.parts.forEach(o=>o.position.z+=sp)}})},
+// 3. Bóng bay 3D: bóng bay mang từ tiếng Anh bay lên, bấm vào quả có nghĩa đúng
+pop(P,G,L){const W=mixUp(G.words).slice(0,L.q);P.total=W.length;
+ stage3(P,`<div class="ch g3c" id="g3c"></div>`,G3=>{const {S,C}=G3;S.background=new T3.Color('#8fd0f0');S.fog=new T3.Fog('#cfeefa',30,90);
+  S.add(new T3.HemisphereLight('#ffffff','#7fb069',1.7));const sun=new T3.DirectionalLight('#ffffff',2.2);sun.position.set(6,12,10);S.add(sun);
+  C.position.set(0,1,13);C.lookAt(0,1.5,0);
+  const ground=new T3.Mesh(new T3.CircleGeometry(80,40),new T3.MeshStandardMaterial({color:'#7cc463'}));ground.rotation.x=-Math.PI/2;ground.position.y=-6;S.add(ground);
+  const clouds=[],cmt=new T3.MeshStandardMaterial({color:'#ffffff',roughness:1});for(let c=0;c<9;c++){const g=new T3.Group();for(let s=0;s<4;s++){const b=new T3.Mesh(new T3.SphereGeometry(1.2+Math.random()*1.2,14,10),cmt);b.position.set(s*1.5-2.2,Math.random()*.6,Math.random()-.5);g.add(b)}g.position.set(-35+c*9+Math.random()*4,7+Math.random()*7,-25-Math.random()*20);S.add(g);clouds.push(g)}
+  const hues=['#e0505f','#2f7fd1','#f2b33d','#3aa36b','#8a63d2','#ff7fb0'];let bs=[],i=-1,busy=false;const H0=-8,H1=10,rise=(H1-H0)/L.rise;
+  const round=()=>{bs.forEach(b=>S.remove(b.g));bs=[];busy=false;i++;P.n=i;P.upd();if(i>=W.length){P.later(()=>gameEnd(P,false),500);return}
+   const w=W[i],O=mixUp([w,...decoys(w,L.opt-1)]),n=O.length;$('#g3q').innerHTML=`Bấm vào quả bóng có từ mang nghĩa: <b>${esc(G.mean(w))}</b>`;
+   O.forEach((x,k)=>{const g=new T3.Group(),col=hues[(i+k)%hues.length],m=new T3.MeshStandardMaterial({color:col,roughness:.22,metalness:.05}),ball=new T3.Mesh(new T3.SphereGeometry(1.25,28,20),m);ball.scale.y=1.18;g.add(ball);
+    const knot=new T3.Mesh(new T3.ConeGeometry(.22,.35,10),m);knot.position.y=-1.55;g.add(knot);
+    const str=new T3.Line(new T3.BufferGeometry().setFromPoints([new T3.Vector3(0,-1.7,0),new T3.Vector3(.25,-2.6,0),new T3.Vector3(-.2,-3.5,0),new T3.Vector3(.1,-4.4,0)]),new T3.LineBasicMaterial({color:'#5a6b70'}));g.add(str);
+    const lb=label(`${k+1}. ${x}`,{size:42},1.05);lb.position.set(0,0,1.45);g.add(lb);
+    g.position.set((k-(n-1)/2)*Math.min(3.4,12/n),H0-k*1.1-Math.random(),Math.random()*1.5-.75);S.add(g);bs.push({g,x,k,ph:Math.random()*6})});
+   $('#g3c').innerHTML=g3btns(O,null,1);$('#g3c').querySelectorAll('.opt').forEach(b=>b.onclick=()=>hit(+b.dataset.k))};
+  const hit=k=>{if(busy)return;const b=bs.find(b=>b.k==k&&!b.dead);if(!b)return;const w=W[i],ok=b.x==w,btn=$(`#g3c [data-k="${k}"]`);b.dead=true;S.remove(b.g);boom3(G3,b.g.position,ok?'#ffd36b':'#ff6b7d',50);sfx('pop');
+   if(btn){btn.disabled=true;btn.classList.add(ok?'ok':'no')}if(ok){busy=true;P.hit(w,btn,Math.round((H1-b.g.position.y)));$('#g3c').querySelectorAll('.opt').forEach(x=>x.disabled=true);P.later(round,700)}else P.miss(w,null)};
+  G3.R.domElement.onpointerdown=e=>{const h=G3.pick(e,bs.filter(b=>!b.dead).map(b=>b.g));if(h){let o=h.object;while(o.parent&&!bs.some(b=>b.g==o))o=o.parent;const b=bs.find(b=>b.g==o);if(b)hit(b.k)}};
+  G3.key(e=>{const n=+e.key;if(n>=1&&n<=bs.length)hit(n-1)});
+  round();
+  return (dt,now)=>{clouds.forEach(c=>{c.position.x+=dt*.8;if(c.position.x>45)c.position.x=-45});
+   for(const b of bs){if(b.dead)continue;b.g.position.y+=rise*dt;b.g.position.x+=Math.sin(now/700+b.ph)*dt*.4;b.g.rotation.z=Math.sin(now/600+b.ph)*.08;
+    if(b.g.position.y>H1&&b.x==W[i]&&!busy){busy=true;$('#g3c').querySelectorAll('.opt').forEach(x=>{x.disabled=true;if(x.querySelector('span:last-child').textContent==W[i])x.classList.add('ok')});if(P.miss(W[i],null))P.later(round,1300)}}}})},
 // 2. Leo tháp: câu khó dần, quyền trợ giúp 50:50, gợi ý, nghe
 tower(P,G,L){const W=mixUp(G.words).slice(0,L.q),life={f50:1,hint:L.hint>=2?1:0,ear:L.hint>=3?1:0};P.total=W.length;let i=0;P.T3=[];
  const step=()=>{if(!P.alive())return;if(i>=W.length)return gameEnd(P,false);const w=W[i],kind=i%3,ex=G.ex(w),cz=kind==2&&ex&&hl(ex[0],w).includes('<b>'),rev=kind==1||cz,O=mixUp([w,...decoys(w,L.opt-1)]);
@@ -156,21 +272,6 @@ tower(P,G,L){const W=mixUp(G.words).slice(0,L.q),life={f50:1,hint:L.hint>=2?1:0,
   $('#f50').onclick=e=>{life.f50=0;e.target.disabled=true;sfx('pop');mixUp(O.map((x,j)=>j).filter(j=>O[j]!=w)).slice(0,O.length-2).forEach(j=>{const b=$(`.opt[data-j="${j}"]`);b.disabled=true;b.classList.add('gone')})};
   $('#lh').onclick=e=>{life.hint=0;e.target.disabled=true;sfx('pop');$('#hh').textContent=`Từ đúng bắt đầu bằng "${w[0]}", có ${w.length} ký tự (${posTxt(w)})`};
   $('#le').onclick=e=>{life.ear=0;e.target.disabled=true;speak(w,'en-US')}};step()},
-// 3. Cứu bóng bay: đoán từng chữ, sai thì vỡ một quả
-balloon(P,G,L){const W=mixUp(G.words.filter(w=>/^[a-z][a-z' -]{2,22}$/.test(w))).slice(0,Math.max(5,L.q-4));P.total=W.length;let i=0;
- const round=()=>{if(!P.alive())return;if(i>=W.length)return gameEnd(P,false);const w=W[i],got=new Set([' ',"'",'-']),wrong=new Set();let left=L.tries,hints=L.hint-1;
-  if(P.lv==1){got.add(w[0]);got.add(w.at(-1))}else if(P.lv==2)got.add(w[0]);
-  const won=()=>[...w].every(c=>got.has(c));
-  const draw=()=>{app.innerHTML=`${P.top}<div class="quiz"><div class="card gq">${P.hud()}<p class="glab">Từ ${i+1}/${W.length}</p><div class="bls" aria-label="Còn ${left} bóng bay">${Array.from({length:L.tries},(_,j)=>`<span class="bl3 c${j%5} ${j>=left?'pp':''} ${j==left&&P.pp?'boom':''}" style="--d:${(j%3)*.4}s"></span>`).join('')}</div>
-   <p class="tq"><b>${esc(G.mean(w))}</b><span class="mut sm">${posTxt(w)}</span></p><div class="hgw" lang="en">${w.split(' ').map(p=>`<span class="hwd">${[...p].map(c=>`<span class="${got.has(c)?'on':''}">${got.has(c)?esc(c):''}</span>`).join('')}</span>`).join('')}</div>
-   <div class="kb">${[...'abcdefghijklmnopqrstuvwxyz'].map(c=>`<button data-c="${c}" ${got.has(c)||wrong.has(c)?'disabled':''} class="${wrong.has(c)?'no':got.has(c)?'ok':''}">${c}</button>`).join('')}</div>${hints>0?`<button id="bh">Mở một chữ (${hints})</button>`:''}</div></div>`;P.bind();
-   app.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>guess(b.dataset.c,b));if($('#bh'))$('#bh').onclick=()=>{hints--;const c=[...w].find(c=>!got.has(c));got.add(c);sfx('pop');check()}};
-  const guess=(c,b)=>{if(w.includes(c)){got.add(c);sfx('tick')}else{wrong.add(c);left--;sfx('pop');P.pp=1}check();P.pp=0};
-  const check=()=>{if(won()){draw();P.hit(w,$('.hgw'),left*2);i++;P.n=i;app.querySelectorAll('.kb button').forEach(b=>b.disabled=true);P.later(round,900)}
-   else if(left<=0){got.clear();[...w].forEach(c=>got.add(c));draw();app.querySelectorAll('.kb button').forEach(b=>b.disabled=true);$('.hgw').classList.add('lostw');i++;P.n=i;if(P.miss(w,$('.hgw')))P.later(round,1800)}else draw()};
-  draw();
-  const key=e=>{if(!P.alive()||location.hash.slice(1).split('-')[0]!='game')return removeEventListener('keydown',key);if(/^[a-z]$/.test(e.key)&&!e.ctrlKey&&!e.metaKey){const b=$(`[data-c="${e.key}"]`);if(b&&!b.disabled)b.click()}};
-  if(!P.kb){P.kb=1;addEventListener('keydown',key)}};round()},
 // 5. Nối nhanh: nhiều lượt, mỗi lượt vài cặp
 match(P,G,L){const W=mixUp(G.words).slice(0,L.pairs*3),R=[];for(let i=0;i<W.length;i+=L.pairs)R.push(W.slice(i,i+L.pairs));if(R.length>1&&R.at(-1).length<3)R.at(-2).push(...R.pop());P.total=W.length;let r=0,sel=null;
  const draw=()=>{const Q=R[r],A=mixUp(Q),B=mixUp(Q),t0=Date.now();
@@ -182,22 +283,13 @@ match(P,G,L){const W=mixUp(G.words).slice(0,L.pairs*3),R=[];for(let i=0;i<W.leng
 // 6. Điền vào câu
 cloze(P,G,L){const W=mixUp(G.words.filter(w=>{const e=G.ex(w),m=e&&hl(e[0],w).match(/<b>(.*?)<\/b>/);return m&&m[1].split(/\s+/).length>=w.split(' ').length})).slice(0,L.q);
  if(W.length<4){app.innerHTML=P.top+'<section class="card"><p>Danh sách này chưa đủ câu ví dụ để chơi. Bạn chọn trò khác nhé.</p></section>';P.bind();return}
- seq(P,W,(w,next)=>{const E=G.ex(w),s=hl(E[0],w).replace(/<b>.*?<\/b>/,'<span class="gap" role="img" aria-label="chỗ trống"></span>'),pr=`<p class="mut">${L.type?'Gõ từ còn thiếu':'Chọn từ cho chỗ trống'} (từ có thể đổi dạng trong câu):</p><p class="sen" lang="en">${s}</p>${E[1]&&P.lv==1?`<p class="mut sm">${esc(E[1])}</p>`:''}`;
-  L.type?typeQ(P,w,{prompt:pr+`<p class="ghint">Nghĩa: ${esc(G.mean(w))}</p>`,sec:L.sec*2,hint:L.hint},next):mcq(P,w,{prompt:pr,rev:1,sec:P.lv>1?L.sec:0},next)})},
-// 7. Nghe: cấp 1 nghe rồi chọn, cấp 2-3 nghe rồi gõ
+ seq(P,W,(w,next)=>{const E=G.ex(w),s=hl(E[0],w).replace(/<b>.*?<\/b>/,'<span class="gap" role="img" aria-label="chỗ trống"></span>'),pr=`<p class="mut">Chọn từ cho chỗ trống (từ có thể đổi dạng trong câu):</p><p class="sen" lang="en">${s}</p>${E[1]&&P.lv==1?`<p class="mut sm">${esc(E[1])}</p>`:''}`;
+  mcq(P,w,{prompt:pr,rev:1,sec:P.lv>1?L.sec+4:0},next)})},
+// Nghe rồi chọn từ đúng (cấp 2, 3 có đồng hồ, cấp 3 không có nút nghe chậm)
 listen(P,G,L){if(!('speechSynthesis' in window)){app.innerHTML=P.top+'<section class="card"><p>Trình duyệt này không phát âm được. Bạn chọn trò khác nhé.</p></section>';P.bind();return}
  seq(P,mixUp(G.words).slice(0,L.q),(w,next)=>{const btn=`<div class="row" style="margin:0 0 14px"><button class="pri" id="sp">${ic('sound')}Nghe lại</button>${P.lv<3?`<button id="sp2">${ic('sound')}Nghe chậm</button>`:''}</div>`;
-  if(P.lv==1)mcq(P,w,{prompt:`<p class="mut">Nghe và chọn từ bạn nghe được:</p>${btn}`,rev:1,sec:0},next);
-  else typeQ(P,w,{prompt:`<p class="mut">Nghe rồi gõ lại từ${P.lv==2?` (${w.length} ký tự, nghĩa: ${esc(G.mean(w))})`:''}:</p>${btn}`,sec:L.sec*2.5,hint:P.lv==2?2:0},next);
+  mcq(P,w,{prompt:`<p class="mut">Nghe và chọn từ bạn nghe được:</p>${btn}`,rev:1,sec:P.lv>1?L.sec+5:0},next);
   $('#sp').onclick=()=>speak(w,'en-US');if($('#sp2'))$('#sp2').onclick=()=>{const u=new SpeechSynthesisUtterance(w);u.lang='en-US';u.rate=.55;speechSynthesis.cancel();speechSynthesis.speak(u)};setTimeout(()=>speak(w,'en-US'),300)})},
-// 8. Xếp chữ
-scramble(P,G,L){const W=mixUp(G.words.filter(singleWord)).slice(0,L.q-2);if(W.length<3){app.innerHTML=P.top+'<section class="card"><p>Danh sách này ít từ đơn để xếp chữ. Bạn chọn trò khác nhé.</p></section>';P.bind();return}
- seq(P,W,(w,next)=>{let A=mixUp([...w]);while(A.join('')==w)A=mixUp([...w]);const pick=[];if(P.lv==1){const j=A.indexOf(w[0]);pick.push(j)}let ended=false,T;
-  const draw=()=>{app.innerHTML=`${P.top}<div class="quiz"><div class="card gq">${P.hud()}${qbar(P.lv>1?L.sec*1.6:0)}<p class="mut">Xếp các chữ thành từ có nghĩa:</p><p class="tq"><b>${esc(G.mean(w))}</b><span class="mut sm">${posTxt(w)}</span></p><div class="sc1" lang="en">${[...w].map((_,j)=>`<span class="${j==0&&P.lv==1?'lk':''}">${pick[j]!=null?esc(A[pick[j]]):''}</span>`).join('')}</div><div class="sc2">${A.map((c,j)=>`<button data-c="${j}" ${pick.includes(j)?'disabled':''} lang="en">${esc(c)}</button>`).join('')}</div><div class="row"><button id="bk">Xóa chữ cuối</button><button id="sk">Bỏ qua</button></div></div></div>`;P.bind();
-   app.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{pick.push(+b.dataset.c);sfx('tick');if(pick.length==w.length)fin(pick.map(j=>A[j]).join('')==w);else{const k=T;draw();T=k}});
-   $('#bk').onclick=()=>{if(pick.length>(P.lv==1?1:0)){pick.pop();const k=T;draw();T=k}};$('#sk').onclick=()=>fin(false)};
-  const fin=ok=>{if(ended)return;ended=true;T.stop();pick.length=0;[...w].forEach(c=>{const j=A.findIndex((x,m)=>x==c&&!pick.includes(m));pick.push(j)});draw();app.querySelectorAll('.sc2 button,#bk,#sk').forEach(x=>x.disabled=true);$('.sc1').classList.add(ok?'ok':'no');if(ok)P.hit(w,$('.sc1'),Math.round(T.left()));else if(!P.miss(w,$('.sc1')))return;P.later(next,ok?800:1700)};
-  draw();T=qTimer(P,P.lv>1?L.sec*1.6:0,()=>fin(false))})},
 // 9. Đua tốc độ: hết giờ thì dừng, chuỗi đúng nhân điểm, sai không mất mạng mà bị trừ giờ
 speed(P,G,L){P.noLives=true;const W=mixUp(G.words);let j=0,end=Date.now()+L.speed*1000;
  const q=()=>{if(!P.alive())return;const w=W[j++%W.length],rev=Math.random()<.5,O=mixUp([w,...decoys(w,L.opt-1)]);P.n=j;
