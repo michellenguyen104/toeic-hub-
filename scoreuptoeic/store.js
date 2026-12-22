@@ -43,7 +43,7 @@ const Demo={...bagIn('scoreup-demo-words'),...planIn('scoreup-demo-plan',demoPla
   this.people.forEach((p,pi)=>{const n=[9,14,5,0,11,3][pi],base=[.72,.85,.6,0,.78,.5][pi];
    for(let i=0;i<n;i++){const total=20,t=['wordforms','prepositions','conjunctions','collocations','phrasal'][Math.floor(rnd()*5)],level=rnd()<.75?1:2,set_no=1+Math.floor(rnd()*2),score=Math.min(20,Math.max(5,Math.round(20*(base+(rnd()-.4)*.25))));
     const wrong=new Set;while(wrong.size<total-score)wrong.add((set_no-1)*20+Math.floor(rnd()*rnd()*20));
-    this.seed.push({user_id:p.id,topic:t,level,set_no,score,total,wrong:[...wrong],seconds:240+Math.floor(rnd()*500),created_at:new Date(now-(n-i)*864e5*1.3-rnd()*4e7).toISOString()})}});
+    this.seed.push({user_id:p.id,topic:t,level,set_no,score,total,wrong:[...wrong],chosen:[...wrong].map(()=>Math.floor(rnd()*4)),seconds:240+Math.floor(rnd()*500),created_at:new Date(now-(n-i)*864e5*1.3-rnd()*4e7).toISOString()})}});
   return this.user()},
  user(){return this.role=='teacher'?{id:'t',full_name:'Giáo viên',role:'teacher'}:this.people[0]},
  put(){try{localStorage.setItem(this.k,JSON.stringify({mine:this.mine,role:this.role}))}catch{}},
