@@ -8,10 +8,9 @@ const GLV={
  2:{n:'Cấp 2',t:'Tăng tốc',d:'3 mạng, 4 đáp án, có đồng hồ, từ rơi nhanh hơn',lives:3,opt:4,sec:12,hint:2,fall:7,gap:3600,mem:8,memT:150,pairs:6,tries:5,speed:60,q:12,type:0},
  3:{n:'Cấp 3',t:'Thử thách',d:'2 mạng, phải gõ từ, ít gợi ý, rất nhanh',lives:2,opt:4,sec:9,hint:1,fall:5,gap:2600,mem:10,memT:120,pairs:8,tries:4,speed:45,q:15,type:1}};
 const GAMES=[
- ['rain','Mưa từ','Bắt từ trước khi chạm đất','Phản xạ','gk1'],
+ ['rain','Từ bay tới','Bắn hạ từ đang bay tới trước khi nó chạm vào bạn','Phản xạ','gk1'],
  ['tower','Leo tháp','Trả lời đúng để lên đỉnh, có quyền trợ giúp','Hiểu nghĩa','gk2'],
  ['balloon','Cứu bóng bay','Đoán chữ trước khi bóng bay vỡ hết','Chính tả','gk3'],
- ['memory','Lật thẻ','Tìm cặp từ và nghĩa, càng ít lượt càng giỏi','Trí nhớ','gk4'],
  ['match','Nối nhanh','Nối từ với nghĩa trong từng lượt','Phản xạ','gk5'],
  ['cloze','Điền vào câu','Chọn hoặc gõ từ cho chỗ trống','Ngữ cảnh','gk6'],
  ['listen','Nghe và chọn','Nghe phát âm, chọn hoặc gõ đúng từ','Nghe','gk7'],
@@ -58,7 +57,7 @@ function gameHub(){if(GP)GP.over=true;const G=gameSrc(),D=gData(),R=rankOf(D.xp)
  <div class="gms">${GAMES.map(([k,t,d,sk,c])=>{const b=D.best[k+'-'+gLv];return `<button class="card gm ${c}" data-g="${k}"><span class="gic">${gsvg(k)}</span><span class="gtx"><b>${t}</b><small>${d}</small><span class="gtg"><span class="tag">${sk}</span>${b?stars(b.st)+`<span class="mut sm">Kỷ lục ${b.s}</span>`:'<span class="mut sm">Chưa chơi ở cấp này</span>'}</span></span></button>`}).join('')}</div>`;
  app.querySelectorAll('[data-lv]').forEach(b=>b.onclick=()=>{gLv=+b.dataset.lv;gPref('glv',gLv);gameHub();$(`[data-lv="${gLv}"]`).focus()});
  $('#snd').onclick=()=>{gPref('sfx',gPref('sfx')=='0'?'1':'0');gameHub();$('#snd').focus();sfx('ok')};
- app.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{gameKind=b.dataset.g;scrollTo(0,0);runGame()})}
+ app.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{gameKind=b.dataset.g;scrollTo(0,0);runGame()});tilt(app)}
 
 // ---- Khung chung của một lượt chơi ----
 function runGame(){if(GP)GP.over=true;const G=gameSrc(),k=gameKind,L=GLV[gLv],[,T]=GAMES.find(x=>x[0]==k);
@@ -76,6 +75,11 @@ function runGame(){if(GP)GP.over=true;const G=gameSrc(),k=gameKind,L=GLV[gLv],[,
  GAME[k](P,G,L)}
 const mult=c=>c>=10?4:c>=6?3:c>=3?2:1;
 function pop(el,txt,ok){if(!el||calm())return;const r=el.getBoundingClientRect(),s=document.createElement('span');s.className='gpop'+(ok?'':' no');s.textContent=txt;s.style.left=r.left+r.width/2+'px';s.style.top=r.top+scrollY+'px';document.body.append(s);setTimeout(()=>s.remove(),900)}
+// Nổ mảnh 3D khi bắn trúng từ
+function burst(sp,d){if(calm())return;for(let i=0;i<14;i++){const p=document.createElement('i');p.className='pt3 h'+d.h;const a=Math.random()*Math.PI*2,r=60+Math.random()*90;p.style.transform=`translate(-50%,-50%) translate3d(${d.x}px,${d.y}px,${d.z||0}px)`;sp.append(p);
+ requestAnimationFrame(()=>{p.style.transform=`translate(-50%,-50%) translate3d(${d.x+Math.cos(a)*r}px,${d.y+Math.sin(a)*r}px,${(d.z||0)+(Math.random()*2-1)*200}px) rotateX(${Math.random()*720}deg) rotateY(${Math.random()*720}deg)`;p.style.opacity=0});setTimeout(()=>p.remove(),700)}}
+// Thẻ trò chơi nghiêng theo chuột
+function tilt(root){if(calm()||matchMedia('(hover:none)').matches)return;root.querySelectorAll('.gm').forEach(c=>{c.onpointermove=e=>{const r=c.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;c.style.transform=`perspective(700px) rotateX(${-y*10}deg) rotateY(${x*12}deg) translateZ(6px)`};c.onpointerleave=()=>c.style.transform=''})}
 function confetti(){if(calm())return;const c=document.createElement('canvas'),x=c.getContext('2d');c.className='gcf';c.width=innerWidth;c.height=innerHeight;document.body.append(c);
  const col=['#0d7684','#6a4fc0','#ee7680','#f2b84b','#3aa36b'],Q=Array.from({length:140},()=>({x:Math.random()*c.width,y:-20-Math.random()*c.height*.5,v:2+Math.random()*4,a:Math.random()*6,s:5+Math.random()*6,c:col[Math.floor(Math.random()*5)]}));let f=0;
  (function go(){x.clearRect(0,0,c.width,c.height);Q.forEach(p=>{p.y+=p.v;p.a+=.1;x.save();x.translate(p.x+Math.sin(p.a)*8,p.y);x.rotate(p.a);x.fillStyle=p.c;x.fillRect(-p.s/2,-p.s/4,p.s,p.s/2);x.restore()});if(++f<170)requestAnimationFrame(go);else c.remove()})()}
@@ -121,32 +125,33 @@ const posTxt=w=>abOf(DICT.w[w][0]);
 
 const GAME={
 // 1. Mưa từ: từ rơi xuống, chọn nghĩa đúng (cấp 3: thấy nghĩa, gõ từ)
-rain(P,G,L){const W=mixUp(G.words).slice(0,L.q+5);P.total=W.length;let qi=0,drops=[],H=360,last=0,done=0;
- app.innerHTML=`${P.top}<div class="quiz"><div class="card gq">${P.hud()}<div class="rain" id="rn" aria-live="polite"><div class="rgd"></div></div><div id="rc"></div></div></div>`;P.bind();
- const area=$('#rn');H=area.clientHeight-52;
- const spawn=()=>{if(qi>=W.length)return;const w=W[qi++],el=document.createElement('div');el.className='drop';el.style.left=(8+Math.random()*60)+'%';el.innerHTML=L.type?esc(G.mean(w)):`<span lang="en">${esc(w)}</span>`;area.append(el);drops.push({w,el,t0:performance.now()});last=performance.now();ctl()};
+rain(P,G,L){const W=mixUp(G.words).slice(0,L.q+5);P.total=W.length;let qi=0,drops=[],last=0,done=0;const Z0=-1800,Z1=160;
+ app.innerHTML=`${P.top}<div class="quiz"><div class="card gq">${P.hud()}<div class="r3" id="rn" aria-live="polite"><div class="r3sky"></div><div class="r3fl"></div><div class="r3sp" id="sp3"></div></div><div id="rc"></div></div></div>`;P.bind();
+ const area=$('#rn'),sp=$('#sp3');
+ const spawn=()=>{if(qi>=W.length)return;const w=W[qi++],el=document.createElement('div');el.className='d3';el.innerHTML=L.type?esc(G.mean(w)):`<span lang="en">${esc(w)}</span>`;sp.append(el);
+  drops.push({w,el,t0:performance.now(),x:(Math.random()*2-1)*Math.min(240,area.clientWidth*.3),y:-30+Math.random()*70,h:Math.floor(Math.random()*5)});el.classList.add('h'+drops.at(-1).h);last=performance.now();ctl()};
  const target=()=>drops[0];
  const ctl=()=>{const d=target(),c=$('#rc');if(!c)return;if(!d){c.innerHTML='';return}
-  if(L.type){if(!$('#rf')){c.innerHTML=`<form id="rf" class="tyf"><label class="vh" for="ry">Gõ từ tiếng Anh</label><input id="ry" autocomplete="off" autocapitalize="off" spellcheck="false" lang="en" placeholder="Gõ từ tiếng Anh của nghĩa đang rơi"><button class="pri">Bắn</button></form>`;
+  if(L.type){if(!$('#rf')){c.innerHTML=`<form id="rf" class="tyf"><label class="vh" for="ry">Gõ từ tiếng Anh</label><input id="ry" autocomplete="off" autocapitalize="off" spellcheck="false" lang="en" placeholder="Gõ từ tiếng Anh của nghĩa đang bay tới"><button class="pri">Bắn</button></form>`;
     $('#rf').onsubmit=e=>{e.preventDefault();const v=gnorm($('#ry').value),j=drops.findIndex(d=>gnorm(d.w)==v);$('#ry').value='';if(j<0){P.combo=0;sfx('no');$('#ry').classList.add('shk');setTimeout(()=>$('#ry')?.classList.remove('shk'),400);P.upd();return}const d=drops.splice(j,1)[0];boom(d,true)};$('#ry').focus()}return}
   if(c.dataset.w==d.w)return;c.dataset.w=d.w;const O=mixUp([d.w,...decoys(d.w,L.opt-1)]);
-  c.innerHTML=`<p class="mut sm" style="margin:12px 0 8px">Nghĩa của <b lang="en">${esc(d.w)}</b> là:</p><div class="ch rch">${O.map(x=>`<button class="opt" data-w="${esc(x)}">${esc(G.mean(x))}</button>`).join('')}</div>`;
+  c.innerHTML=`<p class="mut sm" style="margin:12px 0 8px">Bắn trúng <b lang="en">${esc(d.w)}</b> bằng nghĩa đúng:</p><div class="ch rch">${O.map(x=>`<button class="opt" data-w="${esc(x)}">${esc(G.mean(x))}</button>`).join('')}</div>`;
   c.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{const d=target();if(!d)return;if(b.dataset.w==d.w){drops.shift();boom(d,true,b)}else{b.classList.add('no');b.disabled=true;P.combo=0;sfx('no');P.bad.push(d.w);P.upd()}})};
- const boom=(d,ok,b)=>{d.el.classList.add(ok?'hitd':'lost');setTimeout(()=>d.el.remove(),400);done++;P.n=done;if(ok)P.hit(d.w,d.el,Math.round((1-(performance.now()-d.t0)/(L.fall*1000))*10));else if(!P.miss(d.w,area))return;
-  const c=$('#rc');if(c)c.dataset.w='';if(!L.gap||!drops.length)spawn();ctl();if(done>=W.length)P.later(()=>gameEnd(P,false),500)};
+ const boom=(d,ok)=>{d.el.classList.add(ok?'hitd':'lost');setTimeout(()=>d.el.remove(),500);if(ok)burst(sp,d);done++;P.n=done;if(ok)P.hit(d.w,d.el,Math.round((1-(performance.now()-d.t0)/(L.fall*1000))*10));else{area.classList.remove('hurt');void area.offsetWidth;area.classList.add('hurt');if(!P.miss(d.w,null))return}
+  const c=$('#rc');if(c)c.dataset.w='';if(!L.gap||!drops.length)spawn();ctl();if(done>=W.length)P.later(()=>gameEnd(P,false),600)};
  spawn();
- (function loop(now){if(!P.alive())return;for(const d of [...drops]){const y=(now-d.t0)/(L.fall*1000)*H;d.el.style.transform=`translate(-50%,${y}px)`;d.el.classList.toggle('tg',d==drops[0]);if(y>=H){drops.splice(drops.indexOf(d),1);boom(d,false);if(!P.alive())return}}
+ (function loop(now){if(!P.alive())return;for(const d of [...drops]){const k=(now-d.t0)/(L.fall*1000),z=Z0+(Z1-Z0)*k;d.z=z;d.el.style.transform=`translate(-50%,-50%) translate3d(${d.x}px,${d.y+k*60}px,${z}px)`;d.el.style.zIndex=Math.round(z+2000);d.el.classList.toggle('tg',d==drops[0]);if(k>=1){drops.splice(drops.indexOf(d),1);boom(d,false);if(!P.alive())return}}
   if(L.gap&&now-last>L.gap&&qi<W.length)spawn();requestAnimationFrame(loop)})(performance.now())},
 // 2. Leo tháp: câu khó dần, quyền trợ giúp 50:50, gợi ý, nghe
-tower(P,G,L){const W=mixUp(G.words).slice(0,L.q),life={f50:1,hint:L.hint>=2?1:0,ear:L.hint>=3?1:0};P.total=W.length;let i=0;
+tower(P,G,L){const W=mixUp(G.words).slice(0,L.q),life={f50:1,hint:L.hint>=2?1:0,ear:L.hint>=3?1:0};P.total=W.length;let i=0;P.T3=[];
  const step=()=>{if(!P.alive())return;if(i>=W.length)return gameEnd(P,false);const w=W[i],kind=i%3,ex=G.ex(w),cz=kind==2&&ex&&hl(ex[0],w).includes('<b>'),rev=kind==1||cz,O=mixUp([w,...decoys(w,L.opt-1)]);
-  const tw=`<ol class="twr" aria-label="Tháp">${W.map((_,j)=>`<li class="${j<i?'dn':j==i?'cur':''}"><span>${j+1}</span>${(j+1)*10*(1+P.lv)}</li>`).reverse().join('')}</ol>`;
+  const bh=Math.max(14,Math.min(26,300/W.length)),tw=`<div class="t3" aria-label="Tháp: đã xây ${P.good.length} tầng"><div class="t3s" style="--bh:${bh}px">${'<div class="t3g"></div>'}${P.T3.map((ok,j)=>`<div class="blk3 ${ok?'':'cr'} ${j==P.T3.length-1&&P.T3new?'nw':''}" style="--j:${j};--c:${['#0d7684','#6a4fc0','#d0632b','#2f7fd1','#3a8f5b','#c2557f'][j%6]}"><i class="fr"></i><i class="rt"></i><i class="lf"></i><i class="bk"></i><i class="tp"></i></div>`).join('')}</div><p class="t3n">Tầng ${P.good.length}/${W.length}</p></div>`;P.T3new=false;
   const pr=cz?`<p class="mut">Chọn từ cho chỗ trống:</p><p class="sen" lang="en">${hl(ex[0],w).replace(/<b>.*?<\/b>/,'<span class="gap"></span>')}</p>`:rev?`<p class="mut">Từ nào có nghĩa là:</p><p class="tq"><b>${esc(G.mean(w))}</b></p>`:`<p class="mut">Nghĩa của từ:</p><p class="tq"><b lang="en">${esc(w)}</b> <span class="mut sm">${posTxt(w)}</span></p>`;
   app.innerHTML=`${P.top}<div class="quiz twq"><div class="card gq">${P.hud()}${qbar(L.sec)}<p class="glab">Tầng ${i+1}/${W.length}</p>${pr}<div class="ch">${O.map((x,j)=>`<button class="opt" data-j="${j}"><span class="o">${'ABCD'[j]}</span><span ${rev?'lang="en"':''}>${esc(rev?x:G.mean(x))}</span></button>`).join('')}</div>
    <div class="lfl"><button id="f50" ${life.f50?'':'disabled'}>50:50</button><button id="lh" ${life.hint?'':'disabled'}>Gợi ý chữ đầu</button><button id="le" ${life.ear?'':'disabled'}>${ic('sound')}Nghe từ</button></div><p class="ghint" id="hh"></p></div>${tw}</div>`;P.bind();
   let ended=false;const T=qTimer(P,L.sec,()=>fin(null));
   const fin=(j,b)=>{if(ended)return;ended=true;T.stop();const ok=j!=null&&O[j]==w;app.querySelectorAll('.opt').forEach((x,m)=>{x.disabled=true;if(O[m]==w)x.classList.add('ok');else if(m==j)x.classList.add('no')});
-   if(ok){P.hit(w,b,(i+1)*2);$('.twr .cur')?.classList.add('up')}else if(!P.miss(w,$('.gq')))return;i++;P.n=i;P.later(step,ok?750:1600)};
+   if(ok){P.hit(w,b,(i+1)*2);P.T3.push(1);P.T3new=true}else{if(P.T3.length)$('.t3s .blk3:last-child')?.classList.add('shk');if(!P.miss(w,$('.gq')))return}i++;P.n=i;P.later(step,ok?750:1600)};
   app.querySelectorAll('.opt').forEach(b=>b.onclick=()=>fin(+b.dataset.j,b));
   $('#f50').onclick=e=>{life.f50=0;e.target.disabled=true;sfx('pop');mixUp(O.map((x,j)=>j).filter(j=>O[j]!=w)).slice(0,O.length-2).forEach(j=>{const b=$(`.opt[data-j="${j}"]`);b.disabled=true;b.classList.add('gone')})};
   $('#lh').onclick=e=>{life.hint=0;e.target.disabled=true;sfx('pop');$('#hh').textContent=`Từ đúng bắt đầu bằng "${w[0]}", có ${w.length} ký tự (${posTxt(w)})`};
@@ -156,23 +161,16 @@ balloon(P,G,L){const W=mixUp(G.words.filter(w=>/^[a-z][a-z' -]{2,22}$/.test(w)))
  const round=()=>{if(!P.alive())return;if(i>=W.length)return gameEnd(P,false);const w=W[i],got=new Set([' ',"'",'-']),wrong=new Set();let left=L.tries,hints=L.hint-1;
   if(P.lv==1){got.add(w[0]);got.add(w.at(-1))}else if(P.lv==2)got.add(w[0]);
   const won=()=>[...w].every(c=>got.has(c));
-  const draw=()=>{app.innerHTML=`${P.top}<div class="quiz"><div class="card gq">${P.hud()}<p class="glab">Từ ${i+1}/${W.length}</p><div class="bls" aria-label="Còn ${left} bóng bay">${Array.from({length:L.tries},(_,j)=>`<svg viewBox="0 0 40 70" class="bl b${j%5} ${j>=left?'pp':''}" aria-hidden="true"><ellipse cx="20" cy="20" rx="15" ry="18"/><path d="M20 38l-2 3h4zM20 41c0 8-5 10-2 26" fill="none"/></svg>`).join('')}</div>
+  const draw=()=>{app.innerHTML=`${P.top}<div class="quiz"><div class="card gq">${P.hud()}<p class="glab">Từ ${i+1}/${W.length}</p><div class="bls" aria-label="Còn ${left} bóng bay">${Array.from({length:L.tries},(_,j)=>`<span class="bl3 c${j%5} ${j>=left?'pp':''} ${j==left&&P.pp?'boom':''}" style="--d:${(j%3)*.4}s"></span>`).join('')}</div>
    <p class="tq"><b>${esc(G.mean(w))}</b><span class="mut sm">${posTxt(w)}</span></p><div class="hgw" lang="en">${w.split(' ').map(p=>`<span class="hwd">${[...p].map(c=>`<span class="${got.has(c)?'on':''}">${got.has(c)?esc(c):''}</span>`).join('')}</span>`).join('')}</div>
    <div class="kb">${[...'abcdefghijklmnopqrstuvwxyz'].map(c=>`<button data-c="${c}" ${got.has(c)||wrong.has(c)?'disabled':''} class="${wrong.has(c)?'no':got.has(c)?'ok':''}">${c}</button>`).join('')}</div>${hints>0?`<button id="bh">Mở một chữ (${hints})</button>`:''}</div></div>`;P.bind();
    app.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>guess(b.dataset.c,b));if($('#bh'))$('#bh').onclick=()=>{hints--;const c=[...w].find(c=>!got.has(c));got.add(c);sfx('pop');check()}};
-  const guess=(c,b)=>{if(w.includes(c)){got.add(c);sfx('tick')}else{wrong.add(c);left--;sfx('pop')}check()};
+  const guess=(c,b)=>{if(w.includes(c)){got.add(c);sfx('tick')}else{wrong.add(c);left--;sfx('pop');P.pp=1}check();P.pp=0};
   const check=()=>{if(won()){draw();P.hit(w,$('.hgw'),left*2);i++;P.n=i;app.querySelectorAll('.kb button').forEach(b=>b.disabled=true);P.later(round,900)}
    else if(left<=0){got.clear();[...w].forEach(c=>got.add(c));draw();app.querySelectorAll('.kb button').forEach(b=>b.disabled=true);$('.hgw').classList.add('lostw');i++;P.n=i;if(P.miss(w,$('.hgw')))P.later(round,1800)}else draw()};
   draw();
   const key=e=>{if(!P.alive()||location.hash.slice(1).split('-')[0]!='game')return removeEventListener('keydown',key);if(/^[a-z]$/.test(e.key)&&!e.ctrlKey&&!e.metaKey){const b=$(`[data-c="${e.key}"]`);if(b&&!b.disabled)b.click()}};
   if(!P.kb){P.kb=1;addEventListener('keydown',key)}};round()},
-// 4. Lật thẻ: tìm cặp từ - nghĩa
-memory(P,G,L){P.noLives=true;const W=mixUp(G.words).slice(0,Math.min(L.mem,G.words.length)),C=mixUp(W.flatMap(w=>[[w,0],[w,1]]));P.total=W.length;let open=[],moves=0,found=0,lock=false;
- app.innerHTML=`${P.top}<div class="quiz gwide"><div class="card gq">${P.hud()}${L.memT?qbar(1):''}<p class="glab" id="mv">Lượt lật: 0${L.memT?` · Giới hạn ${clock(L.memT)}`:''}</p><div class="mem m${W.length}">${C.map(([w,s],j)=>`<button class="mc" data-j="${j}" aria-label="Thẻ ${j+1}"><span class="mf"></span><span class="mb" ${s?'':'lang="en"'}>${esc(s?G.mean(w):w)}</span></button>`).join('')}</div></div></div>`;P.bind();
- if(L.memT){const t0=Date.now();P.every(()=>{const l=1-(Date.now()-t0)/(L.memT*1000),b=$('#qt');if(b){b.style.width=Math.max(0,l*100)+'%';b.classList.toggle('hot',l<.25)}if(l<=0)gameEnd(P,true,found>=W.length/2?1:0)},200)}
- app.querySelectorAll('.mc').forEach(b=>b.onclick=()=>{if(lock||b.classList.contains('fl'))return;b.classList.add('fl');sfx('tick');open.push(b);if(open.length<2)return;moves++;$('#mv').textContent='Lượt lật: '+moves+(L.memT?` · Giới hạn ${clock(L.memT)}`:'');const [a,c]=open;open=[];
-  const wa=C[a.dataset.j][0],wc=C[c.dataset.j][0];if(wa==wc&&a!=c){a.classList.add('ok');c.classList.add('ok');a.disabled=c.disabled=true;found++;P.n=found;P.hit(wa,c);if(found>=W.length)P.later(()=>gameEnd(P,false,moves<=W.length*1.6?3:moves<=W.length*2.3?2:1),700)}
-  else{lock=true;P.combo=0;sfx('no');P.upd();P.later(()=>{a.classList.remove('fl');c.classList.remove('fl');lock=false},850)}})},
 // 5. Nối nhanh: nhiều lượt, mỗi lượt vài cặp
 match(P,G,L){const W=mixUp(G.words).slice(0,L.pairs*3),R=[];for(let i=0;i<W.length;i+=L.pairs)R.push(W.slice(i,i+L.pairs));if(R.length>1&&R.at(-1).length<3)R.at(-2).push(...R.pop());P.total=W.length;let r=0,sel=null;
  const draw=()=>{const Q=R[r],A=mixUp(Q),B=mixUp(Q),t0=Date.now();
