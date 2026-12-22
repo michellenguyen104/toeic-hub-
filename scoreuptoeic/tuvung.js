@@ -5,7 +5,7 @@ const loadLists=()=>listP||=Promise.all([getJ('lists.json?v=8'),getJ('capdo.json
 // Các bộ đề theo năm. Đường dẫn của bộ 2026 không ghi năm, các bộ khác có năm, ví dụ "2024-", ở trước số test
 const SETS=['2026','2024','2023','lv'];
 // Bộ theo cấp độ (lv): 3 level, mỗi level chia 8 chủ đề, mỗi chủ đề vài danh sách 25–30 từ. Đường dẫn #tv-lv-<level>-<chủ đề a–h>-<số>. Dữ liệu ở capdo.json: levels[level] = [tên, mô tả], topics = [mã, tên, các mục nhỏ], lists[level][chủ đề] = các danh sách [từ, nghĩa]
-const LVO=['1','2','3'],LVS={1:'TOEIC 450–600',2:'TOEIC 650–800',3:'TOEIC 800 trở lên'},LVC={1:'pt5',2:'pt6',3:'pt7'},topicOf=t=>LISTS.lv.topics.find(x=>x[0]==t);
+const LVO=['1','2','3'],LVS={1:'Mục tiêu 450–600',2:'Mục tiêu 800',3:'Mục tiêu 900'},LVC={1:'pt5',2:'pt6',3:'pt7'},topicOf=t=>LISTS.lv.topics.find(x=>x[0]==t);
 const setName=y=>y=='lv'?'Theo cấp độ':y,setTitle=y=>y=='lv'?'Từ vựng theo cấp độ':'Từ vựng '+y;
 const cutId=id=>{const v=id.match(/^lv-([123])-([a-h])-(\d+)$/);if(v)return {y:'lv',t:v[2],p:v[1],k:+v[3]};const m=id.match(/^(?:(20\d\d)-)?(\d+)-([567])-(\d+)$/);return m&&{y:m[1]||SETS[0],t:m[2],p:m[3],k:+m[4]}};
 const rowsOf=c=>c.y=='lv'?LISTS?.lv?.lists?.[c.p]?.[c.t]?.[c.k-1]:LISTS?.[c.y]?.[c.t]?.[c.p]?.[c.k-1];
