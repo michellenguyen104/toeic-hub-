@@ -18,7 +18,8 @@ const Live={sb:null,
  async login(email,password){const d=chk(await this.sb.auth.signInWithPassword({email,password}));return this.me(d.user.id)},
  async signup(email,password,full_name,class_code){const d=chk(await this.sb.auth.signUp({email,password,options:{data:{full_name,class_code}}}));if(d.session)return this.me(d.user.id);try{return await this.login(email,password)}catch{return null}},
  async logout(){await this.sb.auth.signOut()},
- async save(a){chk(await this.sb.from('attempts').insert(a))},
+ // Lưu lượt làm bài; nếu máy chủ từ chối cột đáp án đã chọn (chosen) thì vẫn lưu điểm, chỉ bỏ phần đó
+ async save(a){const r=await this.sb.from('attempts').insert(a);if(r.error&&a.chosen){const{chosen,...b}=a;return chk(await this.sb.from('attempts').insert(b))}chk(r)},
  // Supabase trả tối đa 1000 dòng mỗi lần nên phải đọc từng trang
  async words(){let out=[];for(let i=0;;i+=1000){const d=chk(await this.sb.from('vocab').select('word,learned,created_at').eq('user_id',user.id).order('created_at').order('word').range(i,i+999));out=out.concat(d);if(d.length<1000)return out}},
  async addWord(word){const r=await this.sb.from('vocab').insert({word});if(r.error&&r.error.code!='23505')chk(r)},
