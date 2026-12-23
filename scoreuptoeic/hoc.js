@@ -5,7 +5,7 @@ const mark1=async(w,v)=>{const x=basket.get(w);if(!x||!!x.learned==v)return;awai
 const back='<a href="#words">Giỏ từ vựng</a>';
 // Chuẩn bị: cần đăng nhập, có từ điển, có từ trong giỏ
 async function studyReady(hash,title){const my=run;
- if(location.hash!='#'+hash){await Promise.all([loadLists(),loadDict()]);await loadProg();if(my!=run)return 0;if(studyList())return 1;location.hash='tv';return 0}
+ if(location.hash!='#'+hash){await Promise.all([loadLists(),loadDict()]);await Promise.all([loadProg(),loadMy()]);if(my!=run)return 0;if(studyList())return 1;location.hash='tv';return 0}
  if(!user){after=hash;location.hash='login';return 0}
  if(!DICT){app.innerHTML=head(title,back)+'<p class="mut">Đang mở từ điển…</p>';await loadDict();if(my!=run)return 0}
  if(!bagWords('all').length){app.innerHTML=head(title,back)+'<section class="card"><p style="margin:0">Giỏ đang trống. Khi làm bài hoặc đọc lý thuyết, chạm vào từ chưa biết rồi bấm “Thêm vào giỏ”.</p></section>';return 0}return 1}

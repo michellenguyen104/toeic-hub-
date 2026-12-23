@@ -32,6 +32,10 @@ const Live={sb:null,
  async checkResults(id){return chk(await this.sb.from('vocab_check_results').select('*').eq('check_id',id))},
  async myCheckResult(id){return chk(await this.sb.from('vocab_check_results').select('*').eq('check_id',id).eq('user_id',user.id).maybeSingle())},
  async submitCheck(r){chk(await this.sb.from('vocab_check_results').insert(r))},
+ // Danh sách từ học viên tự tạo
+ async myLists(){return chk(await this.sb.from('my_lists').select('id,title,words,updated_at').eq('user_id',user.id).order('id'))},
+ async saveMyList(r){const q=this.sb.from('my_lists');return chk(await (r.id?q.update({title:r.title,words:r.words,updated_at:new Date().toISOString()}).eq('id',r.id):q.insert({title:r.title,words:r.words})).select('id,title,words,updated_at').single())},
+ async delMyList(id){chk(await this.sb.from('my_lists').delete().eq('id',id))},
  async progress(){let out=[];for(let i=0;;i+=1000){const d=chk(await this.sb.from('list_progress').select('list_id,known,updated_at').eq('user_id',user.id).range(i,i+999));out=out.concat(d);if(d.length<1000)return out}},
  async setProgress(r){chk(await this.sb.from('list_progress').upsert({list_id:r.list_id,known:r.known,updated_at:r.updated_at},{onConflict:'user_id,list_id'}))},
  async plan(){return chk(await this.sb.from('review_plan').select('list_id,days,done').eq('user_id',user.id))},
@@ -52,11 +56,15 @@ const checkIn=k=>({_ck(){if(!this.ckd){try{this.ckd=JSON.parse(localStorage.getI
  async closeCheck(id){const c=this._ck().C.find(c=>c.id==id);if(c)c.open=false;this._ckp()},
  async checkResults(id){return this._ck().R.filter(r=>r.check_id==id)},async myCheckResult(id){return this._ck().R.find(r=>r.check_id==id&&r.user_id==user.id)||null},
  async submitCheck(r){this._ck().R.push({...r,user_id:user.id,created_at:new Date().toISOString()});this._ckp()}});
+// Danh sách tự tạo khi chưa nối máy chủ: lưu trong trình duyệt
+const myIn=k=>({async myLists(){let L=null;try{L=JSON.parse(localStorage.getItem(k)||'null')}catch{}return this._my||=L||[]},_myp(){try{localStorage.setItem(k,JSON.stringify(this._my))}catch{}},
+ async saveMyList(r){const L=await this.myLists(),x={id:r.id||Math.max(0,...L.map(x=>x.id))+1,title:r.title,words:r.words,updated_at:new Date().toISOString()},i=L.findIndex(y=>y.id==x.id);i<0?L.push(x):L[i]=x;this._myp();return x},
+ async delMyList(id){const L=await this.myLists();this._my=L.filter(x=>x.id!=id);this._myp()}});
 // Lịch ôn từ khi chưa nối máy chủ
 const planIn=(k,first=()=>[])=>({async plan(){let L=null;try{L=JSON.parse(localStorage.getItem(k)||'null')}catch{}return this._pl||=L||first()},async setPlan(rows){const L=await this.plan();for(const r of rows){const i=L.findIndex(x=>x.list_id==r.list_id);i<0?L.push(r):L[i]=r}try{localStorage.setItem(k,JSON.stringify(L))}catch{}}});
 const demoPlan=()=>['5-1','6-1','7-1','7-2','7-3'].map((x,j)=>{const n=8-j*2;return {list_id:'1-'+x,days:GAP.map(g=>plus(today(),g-n)),done:GAP.map(g=>g<n&&!(j==2&&g==3))}});
 const demoProg=()=>[['1-5-1',.45,2],['1-6-1',1,3],['1-7-1',.8,1],['2-5-1',.2,5],['lv-1-a-1',.6,4]].map(([id,f,d])=>({list_id:id,known:null,f,updated_at:new Date(Date.now()-d*864e5).toISOString()}));
-const Demo={...checkIn('scoreup-demo-checks'),...progIn('scoreup-demo-prog',demoProg),...bagIn('scoreup-demo-words'),...planIn('scoreup-demo-plan',demoPlan),first:[['reimburse',1],['deadline',2],['postpone',3],['warranty',4],['invoice',6]].map(([word,d],i)=>({word,learned:i>3,created_at:new Date(Date.now()-d*864e5).toISOString()})),k:'mayxanh-demo',mine:[],role:'student',
+const Demo={...myIn('scoreup-demo-my'),...checkIn('scoreup-demo-checks'),...progIn('scoreup-demo-prog',demoProg),...bagIn('scoreup-demo-words'),...planIn('scoreup-demo-plan',demoPlan),first:[['reimburse',1],['deadline',2],['postpone',3],['warranty',4],['invoice',6]].map(([word,d],i)=>({word,learned:i>3,created_at:new Date(Date.now()-d*864e5).toISOString()})),k:'mayxanh-demo',mine:[],role:'student',
  people:[['s1','Nguyễn Minh Anh','TOEIC01'],['s2','Trần Gia Bảo','TOEIC01'],['s3','Lê Thu Hà','TOEIC01'],['s4','Phạm Quốc Huy','TOEIC01'],['s5','Võ Ngọc Lan','TOEIC02'],['s6','Đặng Tuấn Kiệt','TOEIC02']].map(([id,full_name,class_code])=>({id,full_name,class_code,role:'student'})),
  async init(){try{const d=JSON.parse(localStorage.getItem(this.k)||'{}');this.mine=d.mine||[];this.role=d.role||'student'}catch{}
   let s=7;const rnd=()=>(s=(s*16807)%2147483647)/2147483647,now=Date.now();this.seed=[];
@@ -72,7 +80,7 @@ const Demo={...checkIn('scoreup-demo-checks'),...progIn('scoreup-demo-prog',demo
  async students(){return this.people},async logout(){}
 };
 // Chưa nối Supabase: làm bài bình thường, kết quả chỉ nằm trên máy người học
-const Local={...progIn('scoreup-prog'),async checks(){return []},async check(){return null},async myCheckResult(){return null},async submitCheck(){throw Error('Cần đăng nhập trên website thật để nộp bài.')},...bagIn('scoreup-words'),...planIn('scoreup-plan'),k:'michelle-local',mine:[],
+const Local={...myIn('scoreup-my'),...progIn('scoreup-prog'),async checks(){return []},async check(){return null},async myCheckResult(){return null},async submitCheck(){throw Error('Cần đăng nhập trên website thật để nộp bài.')},...bagIn('scoreup-words'),...planIn('scoreup-plan'),k:'michelle-local',mine:[],
  async init(){try{this.mine=JSON.parse(localStorage.getItem(this.k)||'[]')}catch{}return {id:'me',full_name:'Bạn',role:'student'}},
  async save(a){this.mine.push({...a,user_id:'me',created_at:new Date().toISOString()});try{localStorage.setItem(this.k,JSON.stringify(this.mine))}catch{}},
  async attempts(){return this.mine},async students(){return []},async logout(){}};

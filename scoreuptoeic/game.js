@@ -48,7 +48,7 @@ let AC=null;const sfx=k=>{if(gPref('sfx')=='0')return;try{AC=AC||new (window.Aud
 const calm=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
 let gameKind='',gLv=+(gPref('glv')||1)||1,GP=null;
 V.game=async()=>{const my=run,h=location.hash.slice(1);
- if(h!='game'){await Promise.all([loadLists(),loadDict()]);await loadProg();if(my!=run)return;if(!studyList()){location.hash='tv';return}}
+ if(h!='game'){await Promise.all([loadLists(),loadDict()]);await Promise.all([loadProg(),loadMy()]);if(my!=run)return;if(!studyList()){location.hash='tv';return}}
  else{if(!user){after='game';location.hash='login';return}if(!DICT){await loadDict();if(my!=run)return}
   if(bagWords('all').length<4){app.innerHTML=head('Trò chơi từ vựng',back)+'<section class="card"><p style="margin:0">Giỏ cần ít nhất 4 từ để chơi. Bạn có thể chơi ngay trong từng danh sách ở trang Từ vựng.</p><a class="btn pri" href="#tv" style="margin-top:14px">Mở trang Từ vựng</a></section>';return}}
  gameKind='';gameHub()};
