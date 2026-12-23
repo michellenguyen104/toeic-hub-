@@ -211,7 +211,7 @@ async function wrongRow(b,a){const tr=b.closest('tr'),nx=tr.nextElementSibling;i
  catch(x){td.innerHTML=`<p class="msg">${esc(x.message)}</p>`}}
 
 async function route(){run++;chrome();const h=location.hash.slice(1)||'home',[v,...r]=h.split('-');scrollTo(0,0);
- try{if(v=='quiz')await V.quiz(r[0],+r[1],+r[2]);else if(v=='student')await V.student(r.join('-'));else if(v=='lichhv')await V.lichhv(r.join('-'));else await (Object.hasOwn(V,v)?V[v]:V.home)(r[0])}
+ try{if(v=='quiz')await V.quiz(r[0],+r[1],+r[2]);else if(v=='student')await V.student(r.join('-'));else if(v=='lichhv')await V.lichhv(r.join('-'));else if(v=='lichmy')await V.lichmy(r.join('-'));else await (Object.hasOwn(V,v)?V[v]:V.home)(r[0])}
  catch(x){app.innerHTML=`<div><div class="msg" role="alert">${esc(x.message)}</div><button onclick="location.reload()">Tải lại trang</button></div>`}}
 addEventListener('hashchange',route);
 addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey||/INPUT|SELECT/.test(e.target.tagName))return;const j='abcd'.indexOf(e.key.toLowerCase()),b=app.querySelectorAll('button.opt');if(e.key.length==1&&j>=0&&b[j])b[j].click()});
