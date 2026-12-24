@@ -87,7 +87,7 @@ function confetti(){if(calm())return;const c=document.createElement('canvas'),x=
  const col=['#0d7684','#6a4fc0','#ee7680','#f2b84b','#3aa36b'],Q=Array.from({length:140},()=>({x:Math.random()*c.width,y:-20-Math.random()*c.height*.5,v:2+Math.random()*4,a:Math.random()*6,s:5+Math.random()*6,c:col[Math.floor(Math.random()*5)]}));let f=0;
  (function go(){x.clearRect(0,0,c.width,c.height);Q.forEach(p=>{p.y+=p.v;p.a+=.1;x.save();x.translate(p.x+Math.sin(p.a)*8,p.y);x.rotate(p.a);x.fillStyle=p.c;x.fillRect(-p.s/2,-p.s/4,p.s,p.s/2);x.restore()});if(++f<170)requestAnimationFrame(go);else c.remove()})()}
 // Kết thúc: sao, điểm, XP, từ cần ôn
-function gameEnd(P,dead,st){if(P.over)return;P.over=true;P.stop();const G=P.G,good=[...new Set(P.good)],bad=[...new Set(P.bad)],all=new Set([...good,...bad]);
+function gameEnd(P,dead,st){if(P.over)return;P.over=true;P.stop();typeof touchDay=='function'&&touchDay();const G=P.G,good=[...new Set(P.good)],bad=[...new Set(P.bad)],all=new Set([...good,...bad]);
  if(G.S){good.filter(w=>!bad.includes(w)).forEach(w=>markKnown(G.id,w,true));bad.forEach(w=>markKnown(G.id,w,false))}
  const acc=all.size?good.filter(w=>!bad.includes(w)).length/all.size:0;
  if(st==null)st=dead?(acc>=.6?1:0):acc>=.9?3:acc>=.7?2:acc>=.4?1:0;
@@ -369,7 +369,7 @@ V.kt=async()=>{const my=run,code=location.hash.slice(4).toUpperCase();if(!user){
  const submit=async(st)=>{const wrong=Q.filter((q,j)=>ans[j]!=q.k).map(q=>q.w),r={check_id:c.id,score:Q.length-wrong.length,total:Q.length,wrong,seconds:Math.round((Date.now()-t0)/1000)};
   app.innerHTML=`${head('Kết quả kiểm tra')}<div class="quiz"><div class="card"><div class="big">${r.score}/${r.total}</div><div id="sv"><p class="mut">Đang nộp bài…</p></div></div><div class="card"><h2>Đáp án</h2><ul class="wl">${Q.map((q,j)=>`<li class="s"><span class="${ans[j]==q.k?'ans':'bad'}">${ans[j]==q.k?ic('check'):ic('x')}</span><button class="wn" data-w="${esc(q.w)}" lang="en"><b>${esc(q.w)}</b></button><div class="wv">${esc(q.rev?q.q:q.o[q.k])}</div></li>`).join('')}</ul></div></div>`;
   app.querySelectorAll('.wn').forEach(b=>b.onclick=()=>openWord(b.dataset.w,b));
-  const save=async()=>{try{await Store.submitCheck(r);$('#sv').innerHTML='<p class="mut">Đã nộp. Giáo viên đã thấy kết quả của bạn.</p>'}catch(x){$('#sv').innerHTML=`<div class="msg">Chưa nộp được. ${esc(x.message)}</div><button class="pri" id="rs">Nộp lại</button>`;$('#rs').onclick=save}};save()};
+  const save=async()=>{try{await Store.submitCheck(r);typeof touchDay=='function'&&touchDay();$('#sv').innerHTML='<p class="mut">Đã nộp. Giáo viên đã thấy kết quả của bạn.</p>'}catch(x){$('#sv').innerHTML=`<div class="msg">Chưa nộp được. ${esc(x.message)}</div><button class="pri" id="rs">Nộp lại</button>`;$('#rs').onclick=save}};save()};
  $('#go').onclick=()=>{scrollTo(0,0);go()}};
 // Ô nhập mã, đặt ở trang Từ vựng và trang Tổng quan của học viên
 const ktForm=()=>user&&!teacher()?`<form class="ktf" id="ktf"><label for="ktc">Nhập mã kiểm tra</label><input id="ktc" maxlength="5" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="VD: K7M2Q"><button class="pri">Vào làm bài</button></form>`:'';

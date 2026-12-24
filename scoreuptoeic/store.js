@@ -37,6 +37,13 @@ const Live={sb:null,
  async myLists(){return chk(await this.sb.from('my_lists').select('id,title,words,updated_at').eq('user_id',user.id).order('id'))},
  async saveMyList(r){const q=this.sb.from('my_lists');return chk(await (r.id?q.update({title:r.title,words:r.words,updated_at:new Date().toISOString()}).eq('id',r.id):q.insert({title:r.title,words:r.words})).select('id,title,words,updated_at').single())},
  async delMyList(id){chk(await this.sb.from('my_lists').delete().eq('id',id))},
+ // Lộ trình học và chuỗi ngày học
+ async studyPlan(){return chk(await this.sb.from('study_plans').select('*').eq('user_id',user.id).maybeSingle())},
+ async saveStudyPlan(p){return chk(await this.sb.from('study_plans').upsert({...p,user_id:user.id,created_at:new Date().toISOString()}).select('*').single())},
+ async studyDays(){return chk(await this.sb.from('study_days').select('day').eq('user_id',user.id).order('day',{ascending:false}).limit(400)).map(r=>r.day)},
+ async addStudyDay(d){chk(await this.sb.from('study_days').upsert({day:d},{onConflict:'user_id,day',ignoreDuplicates:true}))},
+ async studyPlansAll(){return chk(await this.sb.from('study_plans').select('*'))},
+ async studyDaysAll(){let out=[];for(let i=0;;i+=1000){const d=chk(await this.sb.from('study_days').select('user_id,day').gte('day',new Date(Date.now()-120*864e5).toISOString().slice(0,10)).range(i,i+999));out=out.concat(d);if(d.length<1000)return out}},
  // Giáo viên xem lịch ôn và danh sách tự tạo của cả lớp
  async plansAll(){let out=[];for(let i=0;;i+=1000){const d=chk(await this.sb.from('review_plan').select('*').range(i,i+999));out=out.concat(d);if(d.length<1000)return out}},
  async myListsAll(){return chk(await this.sb.from('my_lists').select('id,user_id,title,words'))},
@@ -60,6 +67,11 @@ const checkIn=k=>({_ck(){if(!this.ckd){try{this.ckd=JSON.parse(localStorage.getI
  async closeCheck(id){const c=this._ck().C.find(c=>c.id==id);if(c)c.open=false;this._ckp()},
  async checkResults(id){return this._ck().R.filter(r=>r.check_id==id)},async myCheckResult(id){return this._ck().R.find(r=>r.check_id==id&&r.user_id==user.id)||null},
  async submitCheck(r){this._ck().R.push({...r,user_id:user.id,created_at:new Date().toISOString()});this._ckp()}});
+// Lộ trình học khi chưa nối máy chủ: lưu trong trình duyệt; bản xem thử có sẵn vài ngày học để thấy chuỗi
+const spIn=(k,seed)=>({_sp(){try{return JSON.parse(localStorage.getItem(k)||'null')||{p:null,d:seed?[1,2,3,5,6].map(n=>new Date(Date.now()-n*864e5).toLocaleDateString('sv')):[]}}catch{return {p:null,d:[]}}},_spw(x){try{localStorage.setItem(k,JSON.stringify(x))}catch{}},
+ async studyPlan(){return this._sp().p},async saveStudyPlan(p){const x=this._sp();x.p={...p,user_id:user.id};this._spw(x);return x.p},async studyDays(){return this._sp().d},async addStudyDay(d){const x=this._sp();if(!x.d.includes(d))x.d.push(d);this._spw(x)},
+ async studyPlansAll(){const p=this._sp().p;return [...(p?[{...p,user_id:'s1'}]:[]),{user_id:'s2',stage:1,route:'xen',weekdays:[0,2,4],duration:90,start_day:new Date(Date.now()-20*864e5).toLocaleDateString('sv')},{user_id:'s3',stage:2,route:'ngu',weekdays:[0,1,2,3,4],duration:60,start_day:new Date(Date.now()-10*864e5).toLocaleDateString('sv')}]},
+ async studyDaysAll(){return [...this._sp().d.map(day=>({user_id:'s1',day})),...[0,1,2,3].map(n=>({user_id:'s2',day:new Date(Date.now()-n*864e5).toLocaleDateString('sv')})),{user_id:'s3',day:new Date(Date.now()-3*864e5).toLocaleDateString('sv')}]}});
 // Danh sách tự tạo khi chưa nối máy chủ: lưu trong trình duyệt
 const myIn=k=>({async myLists(){let L=null;try{L=JSON.parse(localStorage.getItem(k)||'null')}catch{}return this._my||=L||[]},_myp(){try{localStorage.setItem(k,JSON.stringify(this._my))}catch{}},
  async saveMyList(r){const L=await this.myLists(),x={id:r.id||Math.max(0,...L.map(x=>x.id))+1,title:r.title,words:r.words,updated_at:new Date().toISOString()},i=L.findIndex(y=>y.id==x.id);i<0?L.push(x):L[i]=x;this._myp();return x},
@@ -68,7 +80,7 @@ const myIn=k=>({async myLists(){let L=null;try{L=JSON.parse(localStorage.getItem
 const planIn=(k,first=()=>[])=>({async plan(){let L=null;try{L=JSON.parse(localStorage.getItem(k)||'null')}catch{}return this._pl||=L||first()},async setPlan(rows){const L=await this.plan();for(const r of rows){const i=L.findIndex(x=>x.list_id==r.list_id);i<0?L.push(r):L[i]=r}try{localStorage.setItem(k,JSON.stringify(L))}catch{}}});
 const demoPlan=()=>['5-1','6-1','7-1','7-2','7-3'].map((x,j)=>{const n=8-j*2;return {list_id:'1-'+x,days:GAP.map(g=>plus(today(),g-n)),done:GAP.map(g=>g<n&&!(j==2&&g==3))}});
 const demoProg=()=>[['1-5-1',.45,2],['1-6-1',1,3],['1-7-1',.8,1],['2-5-1',.2,5],['lv-1-a-1',.6,4]].map(([id,f,d])=>({list_id:id,known:null,f,updated_at:new Date(Date.now()-d*864e5).toISOString()}));
-const Demo={...myIn('scoreup-demo-my'),...checkIn('scoreup-demo-checks'),...progIn('scoreup-demo-prog',demoProg),...bagIn('scoreup-demo-words'),...planIn('scoreup-demo-plan',demoPlan),first:[['reimburse',1],['deadline',2],['postpone',3],['warranty',4],['invoice',6]].map(([word,d],i)=>({word,learned:i>3,created_at:new Date(Date.now()-d*864e5).toISOString()})),k:'mayxanh-demo',mine:[],role:'student',
+const Demo={...spIn('scoreup-demo-sp',1),...myIn('scoreup-demo-my'),...checkIn('scoreup-demo-checks'),...progIn('scoreup-demo-prog',demoProg),...bagIn('scoreup-demo-words'),...planIn('scoreup-demo-plan',demoPlan),first:[['reimburse',1],['deadline',2],['postpone',3],['warranty',4],['invoice',6]].map(([word,d],i)=>({word,learned:i>3,created_at:new Date(Date.now()-d*864e5).toISOString()})),k:'mayxanh-demo',mine:[],role:'student',
  people:[['s1','Nguyễn Minh Anh','TOEIC01'],['s2','Trần Gia Bảo','TOEIC01'],['s3','Lê Thu Hà','TOEIC01'],['s4','Phạm Quốc Huy','TOEIC01'],['s5','Võ Ngọc Lan','TOEIC02'],['s6','Đặng Tuấn Kiệt','TOEIC02']].map(([id,full_name,class_code])=>({id,full_name,class_code,role:'student'})),
  async init(){try{const d=JSON.parse(localStorage.getItem(this.k)||'{}');this.mine=d.mine||[];this.role=d.role||'student'}catch{}
   let s=7;const rnd=()=>(s=(s*16807)%2147483647)/2147483647,now=Date.now();this.seed=[];
@@ -87,7 +99,7 @@ const Demo={...myIn('scoreup-demo-my'),...checkIn('scoreup-demo-checks'),...prog
  async myListsAll(){return (await this.myLists()).map(x=>({...x,user_id:'s1'}))}
 };
 // Chưa nối Supabase: làm bài bình thường, kết quả chỉ nằm trên máy người học
-const Local={...myIn('scoreup-my'),async plansAll(){return []},async myListsAll(){return []},...progIn('scoreup-prog'),async checks(){return []},async check(){return null},async myCheckResult(){return null},async submitCheck(){throw Error('Cần đăng nhập trên website thật để nộp bài.')},...bagIn('scoreup-words'),...planIn('scoreup-plan'),k:'michelle-local',mine:[],
+const Local={...spIn('scoreup-sp'),...myIn('scoreup-my'),async plansAll(){return []},async myListsAll(){return []},...progIn('scoreup-prog'),async checks(){return []},async check(){return null},async myCheckResult(){return null},async submitCheck(){throw Error('Cần đăng nhập trên website thật để nộp bài.')},...bagIn('scoreup-words'),...planIn('scoreup-plan'),k:'michelle-local',mine:[],
  async init(){try{this.mine=JSON.parse(localStorage.getItem(this.k)||'[]')}catch{}return {id:'me',full_name:'Bạn',role:'student'}},
  async save(a){this.mine.push({...a,user_id:'me',created_at:new Date().toISOString()});try{localStorage.setItem(this.k,JSON.stringify(this.mine))}catch{}},
  async attempts(){return this.mine},async students(){return []},async logout(){}};
