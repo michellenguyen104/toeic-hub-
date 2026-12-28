@@ -19,7 +19,7 @@ const streakOf=S=>{let n=0,d=today();if(!S.has(d))d=plus(d,-1);while(S.has(d)){n
 
 // Danh sách bài của một lộ trình: k = g (ngữ pháp), p (Part 6), m (đề tổng hợp), v (danh sách từ)
 function spUnits(stage,route){const L=+stage,G=[],M=[];
- for(const t of QT){if(['mix','phrasal','collocations'].includes(t.id))continue;if(L>1&&!TOMTAT[t.id]?.sao)continue;for(let s=1;s<=t.sets;s++)G.push({k:t.id=='part6'?'p':'g',t:t.id,l:L,s})}
+ for(const t of QT){if(['mix','phrasal','collocations','part7'].includes(t.id))continue;if(L>1&&!TOMTAT[t.id]?.sao)continue;for(let s=1;s<=t.sets;s++)G.push({k:t.id=='part6'?'p':'g',t:t.id,l:L,s})}
  for(let s=1;s<=nS('mix');s++)M.push({k:'m',t:'mix',l:L,s});
  const V=allLists('lv').filter(id=>id.startsWith(`lv-${L}-`)).map(id=>({k:'v',id}));
  let U=route=='tu'?V:route=='ngu'?G:[];
