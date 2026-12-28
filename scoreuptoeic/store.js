@@ -6,8 +6,9 @@ const VI=m=>{m=String(m||'');
   if(/not confirmed/i.test(m))return 'Tài khoản chưa xác nhận email. Bạn kiểm tra hộp thư hoặc nhắn giáo viên.';
   if(/password/i.test(m))return 'Mật khẩu chưa đạt yêu cầu, cần ít nhất 8 ký tự.';
   if(/rate limit/i.test(m))return 'Thao tác quá nhiều lần. Bạn đợi ít phút rồi thử lại.';
-  if(/fetch|network/i.test(m))return 'Không kết nối được. Bạn kiểm tra mạng rồi thử lại.';
+  if(/fetch|network|load failed|timed? ?out|offline|connection/i.test(m))return 'Không kết nối được. Bạn kiểm tra mạng rồi thử lại.';
   return 'Có lỗi xảy ra: '+m};
+const viet=m=>/[À-ỹ]/.test(m)?m:VI(m); // thông báo đã là tiếng Việt thì giữ nguyên
 const chk=r=>{if(r.error)throw Error(VI(r.error.message));return r.data};
 const loadJs=src=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=()=>no(Error('Không tải được thư viện đăng nhập. Bạn tải lại trang nhé.'));document.head.append(s)});
 
@@ -18,8 +19,10 @@ const Live={sb:null,
  async login(email,password){const d=chk(await this.sb.auth.signInWithPassword({email,password}));return this.me(d.user.id)},
  async signup(email,password,full_name,class_code){const d=chk(await this.sb.auth.signUp({email,password,options:{data:{full_name,class_code}}}));if(d.session)return this.me(d.user.id);try{return await this.login(email,password)}catch{return null}},
  async logout(){await this.sb.auth.signOut()},
+ // Tài khoản đang đăng nhập trên trình duyệt này (mọi tab dùng chung)
+ async who(){const {data}=await this.sb.auth.getSession();return data.session?.user.id||''},
  // Lưu lượt làm bài; nếu máy chủ từ chối cột đáp án đã chọn (chosen) thì vẫn lưu điểm, chỉ bỏ phần đó
- async save(a){const r=await this.sb.from('attempts').insert(a);if(r.error&&a.chosen){const{chosen,...b}=a;return chk(await this.sb.from('attempts').insert(b))}chk(r)},
+ async save(a){const r=await this.sb.from('attempts').insert(a);if(r.error&&a.chosen&&r.status>=400&&r.status<500){const{chosen,...b}=a;return chk(await this.sb.from('attempts').insert(b))}chk(r)},
  // Supabase trả tối đa 1000 dòng mỗi lần nên phải đọc từng trang
  async words(){let out=[];for(let i=0;;i+=1000){const d=chk(await this.sb.from('vocab').select('word,learned,created_at').eq('user_id',user.id).order('created_at').order('word').range(i,i+999));out=out.concat(d);if(d.length<1000)return out}},
  async addWord(word){const r=await this.sb.from('vocab').insert({word});if(r.error&&r.error.code!='23505')chk(r)},
