@@ -2,6 +2,32 @@
 <html lang="vi">
 <head>
 <meta charset="utf-8">
+<script>/* Đổi địa chỉ. Ở link cũ (github.io): chuyển sang địa chỉ mới, giữ đúng trang đang mở và mang theo bài đang làm dở trong trình duyệt. Ở địa chỉ mới: nhận phần mang theo, mỗi mục chỉ nhận một lần. Không mang theo phiên đăng nhập. Phải nằm trước mọi script khác. */
+(()=>{const MOI='https://scoreuptoeic.pages.dev/',CU=/\.github\.io$/,DAU='#chuyen.',NHAN='scoreup-nhan',
+ ID='[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}',BAI=new RegExp(`^scoreup-(cho|lam|kt|tu)-(${ID})$`),KHAC=/^(scoreup-[a-z0-9-]{1,70}|tra-tu|gio[67]?)$/,
+ L=localStorage;
+ if(CU.test(location.hostname)){
+  let goi='';try{const D={};let n=0;const K=Object.keys(L).filter(k=>k!=NHAN&&(BAI.test(k)||KHAC.test(k))).sort((a,b)=>BAI.test(b)-BAI.test(a));
+   for(const k of K){const v=L.getItem(k);if(n+v.length>150000)continue;n+=v.length+k.length;D[k]=v}
+   if(n)goi=DAU+btoa(Array.from(new TextEncoder().encode(JSON.stringify(D)),c=>String.fromCharCode(c)).join('')).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')+'.'+encodeURIComponent(location.hash.slice(1))}catch{}
+  location.replace(MOI+location.search+(goi||location.hash));
+  /* Chặn phần còn lại của trang cũ chạy, để một kết quả đang chờ không bị gửi hai lần */
+  document.write('<title>ScoreUp TOEIC</title><p style="font:16px system-ui;padding:24px">ScoreUp TOEIC đã chuyển sang <a href="'+MOI+'">địa chỉ mới</a>.</p><plaintext style="display:none">');return}
+ if(!location.hash.startsWith(DAU))return;
+ const [goi,trang='']=location.hash.slice(DAU.length).split('.');let h='';try{h=decodeURIComponent(trang)}catch{}
+ history.replaceState(null,'',location.pathname+location.search+(/^[a-z0-9-]{1,80}$/i.test(h)?'#'+h:''));
+ try{if(!CU.test(new URL(document.referrer).hostname))return;
+  const sach=v=>typeof v=='string'?v.replace(/[<>"`]/g,''):Array.isArray(v)?v.map(sach):v&&typeof v=='object'?Object.fromEntries(Object.entries(v).map(([k,x])=>[sach(k),sach(x)])):v,
+   doc=(k,d)=>{try{return JSON.parse(L.getItem(k)||'null')||d}catch{return d}},
+   D=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(goi.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0)))),
+   R=new Set(doc(NHAN,[])),moi=t=>!R.has(t)&&!!R.add(t);
+  for(const [k,s] of Object.entries(D)){if(k==NHAN||typeof s!='string')continue;const m=BAI.exec(k);
+   if(!m){if(KHAC.test(k)&&!/^scoreup-(cho|lam|kt|tu)-/.test(k)&&moi(k)&&L.getItem(k)==null)try{L.setItem(k,JSON.stringify(sach(JSON.parse(s))))}catch{if(/^[\w-]{1,40}$/.test(s))L.setItem(k,s)}continue}
+   let v;try{v=sach(JSON.parse(s))}catch{continue}
+   const u=m[2].slice(0,8);
+   if(m[1]=='cho'){if(!Array.isArray(v))continue;const co=doc(k,[]);for(const x of v)if(x&&x.id&&x.rec&&moi('cho:'+x.id)&&!co.some(y=>y.id==x.id))co.push(x);if(co.length)L.setItem(k,JSON.stringify(co))}
+   else{if(!v||typeof v!='object'||Array.isArray(v))continue;const co=doc(k,{});for(const [i,x] of Object.entries(v))if(moi([m[1],u,i,x&&(x.at||x.updated_at)||''].join(':'))&&!(i in co))co[i]=x;if(Object.keys(co).length)L.setItem(k,JSON.stringify(co))}}
+  L.setItem(NHAN,JSON.stringify([...R]))}catch(e){console.error(e)}})()</script>
 <title>ScoreUp TOEIC</title>
 <link rel="icon" href="logo.svg" type="image/svg+xml">
 <meta name="claude:search" content="ScoreUp TOEIC: website học ngữ pháp cho người luyện thi TOEIC Part 5, gồm 21 chủ điểm có lý thuyết và bài tập 3 level, hơn 2.500 câu trắc nghiệm kèm giải thích tiếng Việt, đề tổng hợp có bấm giờ, từ điển và giỏ từ vựng. Có trang tổng quan và kết quả cho học viên, trang theo dõi lớp cho giáo viên. Giao diện dạng bảng điều khiển, thẻ kính mờ màu xanh ngọc.">
